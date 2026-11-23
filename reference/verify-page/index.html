@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a Bitcoin Account Statement</title>
+<!-- Deploy with a CSP like:
+  default-src 'self'; connect-src https:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'
+  connect-src must allow https: because the page fetches each issuer's statements.json and API. -->
+<meta name="referrer" content="no-referrer">
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #15181d; --mute: #5b6470; --line: #dde1e6;
+    --ok: #137a3f; --ok-bg: #e6f4ec; --bad: #b3261e; --bad-bg: #fbeaea; --warn: #8a5a00; --warn-bg: #fdf3dc;
+    --accent: #f7931a; --focus: #2457c5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1216; --panel: #171b21; --ink: #e8ebef; --mute: #9aa4b1; --line: #2a3039;
+      --ok: #5cd08d; --ok-bg: #12291c; --bad: #ff8a80; --bad-bg: #2e1513; --warn: #f2c14e; --warn-bg: #2b2310;
+      --focus: #7aa2ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: clamp(24px, 4vw, 32px); margin: 0 0 6px; }
+  .lede { color: var(--mute); margin: 0 0 28px; }
+  section.step { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin: 0 0 16px; }
+  section.step[aria-disabled="true"] { opacity: .55; }
+  .step h2 { font-size: 18px; margin: 0 0 12px; display: flex; gap: 10px; align-items: center; }
+  .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--line); font-size: 14px; flex: none; }
+  .done .num { background: var(--ok); color: #fff; }
+  .stopped .num { background: var(--bad); color: #fff; }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 24px; text-align: center; cursor: pointer; }
+  .drop.drag { border-color: var(--focus); }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 10px 16px; cursor: pointer; }
+  button.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  button:focus-visible, .drop:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  ul.checks { list-style: none; margin: 0; padding: 0; }
+  ul.checks li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+  ul.checks li:first-child { border-top: 0; }
+  .mark { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--line); color: var(--mute); }
+  .mark.ok { background: var(--ok); color: #fff; } .mark.bad { background: var(--bad); color: #fff; } .mark.warn { background: var(--warn); color: #fff; }
+  .mark.busy { animation: pulse 1s infinite alternate; }
+  @keyframes pulse { to { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .mark.busy { animation: none; } }
+  .check-title { font-weight: 600; }
+  .check-text { color: var(--mute); font-size: 14px; }
+  .note { border-radius: 8px; padding: 12px 14px; margin-top: 14px; }
+  .note.ok { background: var(--ok-bg); } .note.bad { background: var(--bad-bg); } .note.warn { background: var(--warn-bg); }
+  .note strong { display: block; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 14px; }
+  .issuer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 12px; }
+  .issuer-name { font-size: 20px; font-weight: 700; }
+  .issuer-domain { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; background: var(--bg); border: 1px solid var(--line); padding: 2px 8px; border-radius: 6px; }
+  .known { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .known.yes { background: var(--ok-bg); color: var(--ok); } .known.no { background: var(--warn-bg); color: var(--warn); }
+  dl { display: grid; grid-template-columns: minmax(130px, 34%) 1fr; gap: 6px 14px; margin: 0; }
+  dt { color: var(--mute); } dd { margin: 0; overflow-wrap: anywhere; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+  .bignum { font-size: 56px; font-weight: 700; letter-spacing: 4px; text-align: center; margin: 8px 0; }
+  .muted { color: var(--mute); font-size: 14px; }
+  a { color: var(--focus); }
+  [hidden] { display: none !important; }
+  @media (max-width: 520px) { dl { grid-template-columns: 1fr; } dt { margin-top: 6px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Check a Bitcoin Account Statement</h1>
+  <p class="lede">This page checks statements in the open Tando Statement Format, from any issuer. Your file stays on this device.</p>
+
+  <section class="step" id="s1">
+    <h2><span class="num">1</span> Open the statement</h2>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Open the statement PDF">
+      <strong>Drop the statement PDF here</strong><br>
+      <span class="muted">or click to choose it. Scanning the statement's QR code also opens it here.</span>
+    </div>
+    <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+    <div class="note bad" id="err1" role="alert" hidden></div>
+  </section>
+
+  <section class="step" id="s2" aria-disabled="true">
+    <h2><span class="num">2</span> Check the document</h2>
+    <ul class="checks">
+      <li><span class="mark" id="m-seal">1</span><div><div class="check-title">Digital seal</div><div class="check-text" id="t-seal">Not checked yet.</div></div></li>
+      <li><span class="mark" id="m-record">2</span><div><div class="check-title">Issuer's record</div><div class="check-text" id="t-record">Not checked yet.</div></div></li>
+      <li><span class="mark" id="m-file">3</span><div><div class="check-title">Original file</div><div class="check-text" id="t-file">Not checked yet.</div></div></li>
+    </ul>
+    <div class="row" id="fileAgain" hidden><button id="chooseFile">Check the PDF file too</button></div>
+    <div class="note" id="r2" role="status" hidden><strong id="r2t"></strong><span id="r2x"></span></div>
+  </section>
+
+  <section class="step" id="s3" aria-disabled="true">
+    <h2><span class="num">3</span> Compare the details</h2>
+    <p class="muted" id="s3intro">After the document checks pass, the statement's sealed details appear here.</p>
+    <div class="card" id="card" hidden>
+      <div class="issuer">
+        <span class="issuer-name" id="c-name"></span>
+        <span class="issuer-domain" id="c-domain"></span>
+        <span class="known" id="c-known"></span>
+      </div>
+      <dl>
+        <dt>Statement number</dt><dd class="mono" id="c-no"></dd>
+        <dt>Account</dt><dd class="mono" id="c-account"></dd>
+        <dt>Period</dt><dd id="c-period"></dd>
+        <dt>Issued</dt><dd id="c-issued"></dd>
+        <dt>Payments</dt><dd id="c-count"></dd>
+        <dt>Bitcoin received</dt><dd id="c-in"></dd>
+        <dt>Bitcoin sent</dt><dd id="c-out"></dd>
+        <dt id="c-fiat-label" hidden>Local money</dt><dd id="c-fiat" hidden></dd>
+      </dl>
+    </div>
+    <div id="matchAsk" hidden>
+      <p>Does every detail above match the document in front of you?</p>
+      <div class="row"><button class="primary" id="match">Yes, the details match</button><button id="nomatch">Something is different</button></div>
+    </div>
+    <div class="note bad" id="mismatch" hidden><strong>Do not rely on this document.</strong>The document in front of you does not match what the issuer sealed. It may have been altered.</div>
+  </section>
+
+  <section class="step" id="s4" aria-disabled="true">
+    <h2><span class="num">4</span> Confirm the account owner</h2>
+    <div id="ownerOff" hidden>
+      <p><strong>Not offered by this issuer.</strong> This issuer does not offer a live check that the person showing the statement owns the account.</p>
+      <div class="row"><button class="primary" id="ownerContinue">Continue</button></div>
+    </div>
+    <div id="ownerOn" hidden>
+      <p>With the person who gave you the statement present, start the check. They will get a request from the issuer's app and must choose the number shown here.</p>
+      <div class="row" id="ownerButtons"><button class="primary" id="ownerStart">Start the owner check</button><button id="ownerSkip">Skip</button></div>
+      <div id="ownerWait" hidden>
+        <div class="bignum" id="matchNum"></div>
+        <p class="muted" id="ownerHint"></p>
+        <p class="muted" id="ownerCountdown" role="timer"></p>
+      </div>
+      <div class="note" id="ownerResult" role="status" hidden></div>
+    </div>
+  </section>
+
+  <section class="step" id="s5" aria-disabled="true">
+    <h2><span class="num">5</span> Result</h2>
+    <div class="note" id="final" role="status" hidden><strong id="finalt"></strong><span id="finalx"></span></div>
+  </section>
+
+  <p class="muted">The checks follow the open <a href="https://github.com/tando-me/tando-statement-format">Tando Statement Format</a>. A statement records payments. It does not prove holdings, net worth or creditworthiness.</p>
+</main>
+<script src="vendor/noble-bip340.js"></script>
+<script src="verify.js"></script>
+</body>
+</html>

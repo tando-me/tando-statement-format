@@ -1,0 +1,4 @@
+{
+  "about": "Issuers known to issue tsf/1 statements in production. Being listed means the maintainers have confirmed the issuer is a real operating business that controls its domain; it is not an endorsement of any statement. See issuers/README.md.",
+  "issuers": []
+}

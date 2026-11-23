@@ -1,0 +1,25 @@
+{
+  "formats": [
+    "tsf/1"
+  ],
+  "issuer": "example.com",
+  "name": "Example Wallet",
+  "verify": "https://tando.me/verify",
+  "api": "https://api.example.com/statements",
+  "ownerCheck": true,
+  "keys": [
+    {
+      "keyId": "2026-11",
+      "publicKey": "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
+      "status": "current",
+      "validFrom": "2026-11-01"
+    },
+    {
+      "keyId": "2026-05",
+      "publicKey": "2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4",
+      "status": "retired",
+      "validFrom": "2026-05-01",
+      "retiredAt": "2026-11-01"
+    }
+  ]
+}
