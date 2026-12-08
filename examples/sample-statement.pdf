@@ -1,0 +1,136 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>
+endobj
+6 0 obj
+<< /Length 4117 >>
+stream
+BT
+50 800 Td
+/F2 15 Tf
+0 -19 Td (Example Wallet: Bitcoin Account Statement) Tj
+/F1 8 Tf
+0 -12 Td (SAMPLE ONLY. Invented issuer, invented account, invented payments. Tando Statement Format tsf/1.) Tj
+/F1 9 Tf
+0 -13 Td () Tj
+/F1 9 Tf
+0 -13 Td (Statement number   EW-2026-09-0042) Tj
+/F1 9 Tf
+0 -13 Td (Issuer             example.com \(Example Wallet\)) Tj
+/F1 9 Tf
+0 -13 Td (Period             2026-09-01 to 2026-09-30 \(times are UTC+03:00\)) Tj
+/F1 9 Tf
+0 -13 Td (Issued             2026-10-01 09:00:00) Tj
+/F1 9 Tf
+0 -13 Td (Account            3f66 2275 b53a 056c 7fb9 1fe4 e5b9 8f00) Tj
+/F1 9 Tf
+0 -13 Td (                   f6ef 6c9f 97b3 358e 15da f33f 7a70 37ca) Tj
+/F1 9 Tf
+0 -13 Td () Tj
+/F2 10 Tf
+0 -14 Td (Summary) Tj
+/F1 9 Tf
+0 -13 Td (Payments           5) Tj
+/F1 9 Tf
+0 -13 Td (Bitcoin received   0.00089000 BTC) Tj
+/F1 9 Tf
+0 -13 Td (Bitcoin sent       0.00164584 BTC) Tj
+/F1 9 Tf
+0 -13 Td (KES received       9,600.00) Tj
+/F1 9 Tf
+0 -13 Td (KES paid out       24,687.00) Tj
+/F1 9 Tf
+0 -13 Td () Tj
+/F2 10 Tf
+0 -14 Td (Payments) Tj
+/F1 8 Tf
+0 -12 Td (01  2026-09-03 09:12:45  Sent      Send Money     0.00041250 BTC  KES 6,187.00  mpesa-ke  ref SJ31QK2M4P) Tj
+/F1 7 Tf
+0 -11 Td (      Lightning payment hash 3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814) Tj
+/F1 8 Tf
+0 -12 Td (02  2026-09-09 17:02:10  Received  Received       0.00025000 BTC) Tj
+/F1 7 Tf
+0 -11 Td (      Lightning payment hash 77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7) Tj
+/F1 8 Tf
+0 -12 Td (03  2026-09-14 23:59:59  Sent      Buy Goods      0.00003334 BTC  KES 500.00  mpesa-ke  ref SJE4LN8X2C) Tj
+/F1 7 Tf
+0 -11 Td (      Lightning payment hash 78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f) Tj
+/F1 8 Tf
+0 -12 Td (04  2026-09-22 12:40:00  Sent      Bank Transfer  0.00120000 BTC  KES 18,000.00  pesalink-ke  ref PL7731904452) Tj
+/F1 7 Tf
+0 -11 Td (      On-chain output 0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1) Tj
+/F1 8 Tf
+0 -12 Td (05  2026-09-30 23:30:00  Received  Buy Bitcoin    0.00064000 BTC  KES 9,600.00  mpesa-ke  ref SJU7RT5B9D) Tj
+/F1 7 Tf
+0 -11 Td (      Lightning payment hash 15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478) Tj
+/F1 9 Tf
+0 -13 Td () Tj
+/F2 10 Tf
+0 -14 Td (Payment proofs) Tj
+/F1 8 Tf
+0 -12 Td (A Lightning payment is settled when the payer holds the preimage whose SHA-256 is the payment hash.) Tj
+/F1 7 Tf
+0 -11 Td (01  preimage 810037ae973df8043960a2ec9b8bb4c8a5483d3f732be1aa9c8116444d25babe) Tj
+/F1 7 Tf
+0 -11 Td (02  preimage d6173bb6e6b0f9b7440a6b761f3e7d3aa0d044887c73b3dc1c3f27dad1bb003e) Tj
+/F1 7 Tf
+0 -11 Td (03  preimage e803c5cbccfeee317f6781849840281ed5dc340b83a9f251a659641e4238c03e) Tj
+/F1 7 Tf
+0 -11 Td (05  preimage 5df4c4d578029bc0f9ca3bdccb6651d9c6790daae64f30a6ba69e0649782f2e8) Tj
+/F1 9 Tf
+0 -13 Td () Tj
+/F2 10 Tf
+0 -14 Td (Check this statement) Tj
+/F1 8 Tf
+0 -12 Td (Open the address below, or scan the QR code printed on a real statement \(omitted from this sample\).) Tj
+/F1 8 Tf
+0 -12 Td (The page checks the issuer's digital seal, the issuer's record, and whether this file is the original.) Tj
+/F1 6 Tf
+0 -10 Td (https://tando.me/verify#eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYW) Tj
+/F1 6 Tf
+0 -10 Td (YzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEi) Tj
+/F1 6 Tf
+0 -10 Td (LCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbG) Tj
+/F1 6 Tf
+0 -10 Td (VSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVu) Tj
+/F1 6 Tf
+0 -10 Td (ZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbW) Tj
+/F1 6 Tf
+0 -10 Td (VudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.Fy20HdkXglr5NoCtVd0xCd4W_L6B6rXGv9hKGpnpYxJ7Wn7M) Tj
+/F1 6 Tf
+0 -10 Td (TRIYcnmfUVcC-du4J_g1dlEdej0xwM8_ciqieg) Tj
+/F1 8 Tf
+0 -12 Td (Transaction set root  e776415f8afe33a399d8d11af7ea008a3cb49d8c265b993c303ae86a1da99285) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Title (EW-2026-09-0042) /Producer (tools/make_vectors.py) /Keywords (TSF1 eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.Fy20HdkXglr5NoCtVd0xCd4W_L6B6rXGv9hKGpnpYxJ7Wn7MTRIYcnmfUVcC-du4J_g1dlEdej0xwM8_ciqieg) >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000319 00000 n 
+0000000392 00000 n 
+0000004561 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 7 0 R >>
+startxref
+5333
+%%EOF
