@@ -116,10 +116,16 @@ offer it. It is standardised when offered, so any verify page can run it.
 Reviewers already understand web addresses, and domains are what the web uses
 to decide who is who. Publishing keys at a fixed address on the issuer's own
 domain means no central registry is needed to start, and any issuer can
-adopt the format the day they read it. The weakness, an unknown domain that
-looks official, is handled by showing the domain prominently, banning
-look-alike characters, and a public list of known issuers. A stronger answer
-is the [web of trust](docs/future/issuer-web-of-trust.md) chapter.
+adopt the format the day they read it.
+
+The weakness is an unknown domain that looks official. The checks prove who
+sealed a statement. They cannot prove the issuer is a business worth
+believing, and no mathematics can. So the result names the domain every
+time ("Genuine statement from example.com") and is never a bare "Verified",
+look-alike characters are banned, and the page says separately whether it
+knows the issuer. Each page operator decides which issuers its page knows,
+so nobody's list decides who may issue. A stronger answer is the
+[web of trust](docs/future/issuer-web-of-trust.md) chapter.
 
 ### One shared way to check
 

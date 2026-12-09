@@ -20,7 +20,7 @@
     if (q.get("known")) KNOWN_URL = q.get("known");
   }
 
-  var state = { seq: 0, token: null, header: null, issuer: null, record: null, file: null };
+  var state = { seq: 0, token: null, header: null, issuer: null, record: null, file: null, known: false };
 
   // ------------------------------------------------------------ format
 
@@ -193,7 +193,8 @@
     $("c-name").textContent = typeof issuer.name === "string" ? issuer.name.slice(0, 60) : h.issuer;
     $("c-domain").textContent = h.issuer;
     var isKnown = known.some(function (k) { return k && k.issuer === h.issuer; });
-    $("c-known").textContent = isKnown ? "Known issuer" : "Not on the known issuers list";
+    state.known = isKnown;
+    $("c-known").textContent = isKnown ? "This page knows this issuer" : "This page does not know this issuer";
     $("c-known").className = "known " + (isKnown ? "yes" : "no");
     $("c-no").textContent = h.statementNo;
     $("c-account").textContent = h.account.match(/.{4}/g).join(" ");
@@ -216,7 +217,7 @@
     stopOwner();
     [2, 3, 4, 5].forEach(function (n) { stepState(n, "off"); });
     ["seal", "record", "file"].forEach(function (c) { mark(c, "", "Not checked yet."); });
-    ["r2", "card", "matchAsk", "mismatch", "ownerOff", "ownerOn", "ownerWait", "ownerResult", "final", "fileAgain", "err1"].forEach(function (id) { show(id, false); });
+    ["r2", "card", "matchAsk", "mismatch", "ownerOff", "ownerOn", "ownerWait", "ownerResult", "final", "finalKnown", "fileAgain", "err1"].forEach(function (id) { show(id, false); });
     show("ownerButtons", true);
     show("s3intro", true);
     state.record = null; state.issuer = null;
@@ -339,7 +340,7 @@
     stopOwner();
     show("mismatch", true); stepState(3, "stopped");
     [4, 5].forEach(function (n) { stepState(n, "off"); });
-    show("ownerOff", false); show("ownerOn", false); show("final", false);
+    show("ownerOff", false); show("ownerOn", false); show("final", false); show("finalKnown", false);
   });
 
   // ------------------------------------------------------------ step 4
@@ -351,9 +352,17 @@
   function finish(owner) {
     stepState(4, "done"); stepState(5, "done");
     var fileOk = $("m-file").classList.contains("ok");
-    var what = "The statement is genuine" + (fileOk ? ", unchanged" : "") + " and matches what " + state.header.issuer + " recorded";
-    note("final", "ok", owner ? "Verified, owner confirmed." : "Verified.",
+    var issuer = state.header.issuer;
+    var what = "It carries " + issuer + "'s digital seal" + (fileOk ? ", the file is unchanged," : "") + " and it matches what " + issuer + " recorded";
+    // SPEC 12.2: the result names the domain and is never a bare "Verified".
+    note("final", "ok", "Genuine statement from " + issuer + (owner ? ", owner confirmed." : "."),
       what + (owner ? ". The person who approved the request on " + owner + " controls the account it belongs to." : ". The account owner was not confirmed."));
+    var k = $("finalKnown");
+    k.className = "note " + (state.known ? "ok" : "warn");
+    k.textContent = state.known
+      ? "This page knows " + issuer + " as an issuer."
+      : "This page does not know " + issuer + ". The checks show who sealed the statement, not whether that issuer is a real company. Check the address is the company you expect, spelled exactly.";
+    k.hidden = false;
   }
 
   $("ownerContinue").addEventListener("click", function () { finish(null); });
