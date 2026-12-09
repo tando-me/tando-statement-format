@@ -217,7 +217,7 @@
     stopOwner();
     [2, 3, 4, 5].forEach(function (n) { stepState(n, "off"); });
     ["seal", "record", "file"].forEach(function (c) { mark(c, "", "Not checked yet."); });
-    ["r2", "card", "matchAsk", "mismatch", "ownerOff", "ownerOn", "ownerWait", "ownerResult", "final", "finalKnown", "fileAgain", "err1"].forEach(function (id) { show(id, false); });
+    ["r2", "card", "matchAsk", "mismatch", "ownerAdvance", "ownerOff", "ownerOn", "ownerWait", "ownerResult", "final", "finalKnown", "fileAgain", "err1"].forEach(function (id) { show(id, false); });
     show("ownerButtons", true);
     show("s3intro", true);
     state.record = null; state.issuer = null;
@@ -328,19 +328,32 @@
     }).catch(function () { $("err1").textContent = "That file could not be read."; show("err1", true); });
   }
 
+  // SPEC 11.4: two well-formed instants, standing now, for at most 30 days.
+  // Anything else is ignored, as if the issuer had sent none.
+  function advanceConfirmation(rec) {
+    var c = rec && rec.ownerConfirmation;
+    if (!c || typeof c !== "object" || !INSTANT.test(c.confirmedAt || "") || !INSTANT.test(c.expiresAt || "")) return null;
+    var from = Date.parse(c.confirmedAt), to = Date.parse(c.expiresAt), now = Date.now();
+    if (isNaN(from) || isNaN(to) || from > now || to <= now || to - from > 30 * 86400000) return null;
+    return { on: c.confirmedAt.slice(0, 10), until: c.expiresAt.slice(0, 10) };
+  }
+
   // ------------------------------------------------------------ step 3
 
   $("match").addEventListener("click", function () {
     show("mismatch", false); show("matchAsk", false);
     stepState(3, "done"); stepState(4, "current");
     var offered = state.issuer && state.issuer.ownerCheck === true;
+    var adv = advanceConfirmation(state.record);
+    if (adv) $("ownerAdvance").textContent = "The account owner confirmed this statement on " + adv.on + ". They did this in advance, in the issuer's app, and it stands until " + adv.until + ". It does not show that the person who gave you the statement is the owner.";
+    show("ownerAdvance", !!adv);
     show("ownerOff", !offered); show("ownerOn", offered);
   });
   $("nomatch").addEventListener("click", function () {
     stopOwner();
     show("mismatch", true); stepState(3, "stopped");
     [4, 5].forEach(function (n) { stepState(n, "off"); });
-    show("ownerOff", false); show("ownerOn", false); show("final", false); show("finalKnown", false);
+    show("ownerAdvance", false); show("ownerOff", false); show("ownerOn", false); show("final", false); show("finalKnown", false);
   });
 
   // ------------------------------------------------------------ step 4
@@ -355,8 +368,14 @@
     var issuer = state.header.issuer;
     var what = "It carries " + issuer + "'s digital seal" + (fileOk ? ", the file is unchanged," : "") + " and it matches what " + issuer + " recorded";
     // SPEC 12.2: the result names the domain and is never a bare "Verified".
-    note("final", "ok", "Genuine statement from " + issuer + (owner ? ", owner confirmed." : "."),
-      what + (owner ? ". The person who approved the request on " + owner + " controls the account it belongs to." : ". The account owner was not confirmed."));
+    // SPEC 12.2: "owner confirmed" is for the live check only; a confirmation
+    // in advance is always reported with its date.
+    var adv = advanceConfirmation(state.record);
+    var head = owner ? ", owner confirmed." : adv ? ", confirmed by the account owner on " + adv.on + "." : ".";
+    var tail = owner ? ". The person who approved the request on " + owner + " controls the account it belongs to."
+      : adv ? ". The account owner confirmed it in advance on " + adv.on + ". That the person who gave you the statement is the owner was not checked."
+      : ". The account owner was not confirmed.";
+    note("final", "ok", "Genuine statement from " + issuer + head, what + tail);
     var k = $("finalKnown");
     k.className = "note " + (state.known ? "ok" : "warn");
     k.textContent = state.known

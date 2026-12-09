@@ -20,6 +20,7 @@ Contents:
 9. [The token, the verify link and the PDF](#9-the-token-the-verify-link-and-the-pdf)
 10. [The issuer's record and the status API](#10-the-issuers-record-and-the-status-api)
 11. [The owner check (optional)](#11-the-owner-check-optional)
+    (live check, and confirmation in advance)
 12. [Verifying a statement](#12-verifying-a-statement)
 13. [Privacy and security requirements](#13-privacy-and-security-requirements)
 14. [Versioning](#14-versioning)
@@ -86,7 +87,8 @@ served with `Content-Type: application/json`,
 | `issuer` | yes | The issuer's domain. MUST equal the host the file is served from. |
 | `name` | yes | The issuer's display name, printable ASCII, at most 60 characters. |
 | `api` | yes | Base URL of the issuer's statement API ([section 10](#10-the-issuers-record-and-the-status-api)). MUST be `https://`. |
-| `ownerCheck` | yes | `true` if the issuer offers the owner check ([section 11](#11-the-owner-check-optional)), else `false`. |
+| `ownerCheck` | yes | `true` if the issuer offers the live owner check ([section 11](#11-the-owner-check-optional)), else `false`. |
+| `ownerConfirmation` | no | `true` if holders can confirm a statement in advance ([section 11.4](#114-confirmation-in-advance)). Absent means `false`. |
 | `verify` | no | The verify page the issuer prints on its statements. Informational. |
 | `keys` | yes | Every signing key the issuer has ever used (below). |
 
@@ -358,6 +360,10 @@ returns `"unknown"`.
 | `{"status":"revoked","documentSha256":"<64 hex>","revokedAt":"<UTC instant>"}` | Issued, then withdrawn. |
 | `{"status":"unknown"}` | No record of this token. |
 
+An `"issued"` response MAY also carry `ownerConfirmation`
+([section 11.4](#114-confirmation-in-advance)). Verify pages MUST ignore
+response fields they do not know.
+
 Errors use HTTP 4xx/5xx with `{"error":{"code":"<code>","message":"<plain text>"}}`.
 HTTP 429 means rate-limited; the page tells the reviewer to wait.
 
@@ -374,9 +380,15 @@ statement.
 ## 11. The owner check (optional)
 
 The owner check answers a different question from the other checks: is the
-person presenting the statement the account holder? An issuer that offers
-it sets `"ownerCheck": true` and MUST implement these two routes exactly,
-so that every verify page can run it.
+person presenting the statement the account holder? There are two forms,
+and an issuer MAY offer either, both or neither:
+
+- **The live check** (11.1 to 11.3): the holder approves while the reviewer
+  watches. An issuer that offers it sets `"ownerCheck": true` and MUST
+  implement the two routes exactly, so that every verify page can run it.
+- **Confirmation in advance** (11.4): the holder confirms a statement
+  beforehand, for reviews where holder and reviewer are never online
+  together.
 
 ### 11.1 `POST {api}/owner-check`
 
@@ -432,6 +444,48 @@ BIP-340 key per install; the server sends a generic push; the app opens a
 screen reachable only from that push; the holder unlocks, picks a number,
 and the app sends the answer signed with its key (NIP-98).
 
+### 11.4 Confirmation in advance
+
+Statements are often uploaded and reviewed days later by someone the holder
+never meets, and a 60-second check cannot run then. An issuer that sets
+`"ownerConfirmation": true` lets the holder confirm a statement beforehand.
+
+The holder, in a channel only the holder controls (the issuer's app),
+chooses one of their own statements and confirms it. The issuer records
+when, and until when the confirmation stands. While it stands, the status
+response for that statement carries:
+
+    {"status":"issued","documentSha256":"<64 hex>","ownerConfirmation":{"confirmedAt":"<UTC instant>","expiresAt":"<UTC instant>"}}
+
+Requirements on the issuer:
+
+- The confirmation MUST come from the account the statement belongs to,
+  under the same rules as a live approval ([11.3](#113-requirements-on-the-issuer)):
+  it SHOULD require the holder to unlock and SHOULD be signed by a key the
+  holder's app holds.
+- The holder chooses how long it stands, at most 30 days. `expiresAt` MUST
+  NOT be more than 30 days after `confirmedAt`.
+- The holder MUST be able to withdraw a confirmation at any time.
+  Withdrawing it does not revoke the statement.
+- The issuer MUST leave `ownerConfirmation` out once it has expired or been
+  withdrawn, and whenever the status is not `"issued"`.
+- A statement has at most one confirmation. Confirming again replaces it.
+- The response carries the two instants and nothing else: no purpose, no
+  note, nothing the holder typed.
+
+Requirements on the verify page:
+
+- It MUST ignore an `ownerConfirmation` that is not two well-formed
+  instants, whose `expiresAt` has passed, whose `confirmedAt` is in the
+  future, or that stands for more than 30 days.
+- It MUST show the date: "The account owner confirmed this statement on
+  2026-12-01". It MUST NOT report it in the words used for a live check
+  ([section 12.2](#122-what-a-verify-page-shows-and-never-shows)).
+
+What it proves: someone in control of the account confirmed this statement
+on that date. It does not prove that the person presenting the statement is
+that person. Only a live check the reviewer watches does that.
+
 ## 12. Verifying a statement
 
 A verify page runs these steps in this order, shows each one's result, and
@@ -466,9 +520,14 @@ page MUST show the statement as not to be relied on.
 
 ### Step 4: Account owner
 
-If `ownerCheck` is `true`: run [section 11](#11-the-owner-check-optional).
-If `false`: show **"Not offered by this issuer"**, a neutral state, never a
-failure. The reviewer MAY skip this step.
+If the status response carries a confirmation in advance
+([section 11.4](#114-confirmation-in-advance)), show it with its date.
+
+If `ownerCheck` is `true`: offer the live check
+([section 11](#11-the-owner-check-optional)), whether or not there is a
+confirmation in advance. If `false`: show **"Not offered by this issuer"**
+for the live check, a neutral state, never a failure. The reviewer MAY skip
+this step.
 
 ### Step 5: Result
 
@@ -513,7 +572,9 @@ Verifiers SHOULD use these codes (the test vectors do):
 - MUST insert every value as text, never as HTML.
 - MUST NOT claim more than what was checked. "Genuine" means seal and
   record passed. "Unchanged" additionally needs the file check. "Owner
-  confirmed" needs an approved owner check.
+  confirmed" needs an approved live owner check. A confirmation in advance
+  is always reported with its date ("confirmed by the account owner on
+  2026-12-01"), never as "owner confirmed".
 - SHOULD use plain words: "digital seal", not "signature"; "issuer's
   record", not "database"; "withdrawn", not "revoked".
 
@@ -582,7 +643,8 @@ verify pages check online.
 - [ ] Token in a QR code and in `/Keywords`, uncompressed info dictionary
 - [ ] Record (with `documentSha256`) stored before the PDF is released
 - [ ] `POST {api}/status` answers from the record, never from the seal alone
-- [ ] Owner check either absent (`false`) or exactly as [section 11](#11-the-owner-check-optional)
+- [ ] Live owner check either absent (`false`) or exactly as [section 11](#11-the-owner-check-optional)
+- [ ] Confirmation in advance either absent or as [11.4](#114-confirmation-in-advance): holder-only, at most 30 days, withdrawable
 - [ ] Holders can request only their own statements; rate limits in place
 - [ ] The statement says it records activity, not holdings
 
@@ -593,7 +655,8 @@ verify pages check online.
 - [ ] PDF hashed in the browser; bytes never uploaded
 - [ ] Issuer domain shown prominently and named in the result; no bare "Verified"
 - [ ] Whether the page knows the issuer shown apart from the checks' result
-- [ ] "Not offered by this issuer" for issuers without the owner check
+- [ ] "Not offered by this issuer" for issuers without the live owner check
+- [ ] A confirmation in advance shown with its date, and ignored when expired or malformed
 - [ ] Values inserted as text; no rows shown; wording no stronger than the checks
 
 ## 16. Planned and open chapters

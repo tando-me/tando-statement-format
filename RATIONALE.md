@@ -111,6 +111,16 @@ It is optional in the standard because it depends on each issuer's account
 system, and small issuers should be able to adopt the format before they can
 offer it. It is standardised when offered, so any verify page can run it.
 
+The live check needs holder and reviewer online in the same minute. Most
+statements are not reviewed that way: they are uploaded with an application
+and read days later. So the holder can also confirm a statement in advance,
+for up to 30 days, and withdraw that at any time. It is a weaker claim than
+the live check, and the page words it as one. It shows that someone in
+control of the account stood behind the statement on a date. It cannot show
+that the person who handed it over is that person, because nobody watched.
+The response carries two dates and no text from the holder, so nothing
+personal can leak through it.
+
 ### The issuer is a domain
 
 Reviewers already understand web addresses, and domains are what the web uses

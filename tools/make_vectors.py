@@ -292,6 +292,7 @@ def main():
         "verify": VERIFY_PAGE,
         "api": "https://api.example.com/statements",
         "ownerCheck": True,
+        "ownerConfirmation": True,
         "keys": [
             {"keyId": "2026-11", "publicKey": tsf.public_key(ISSUER_KEY), "status": "current", "validFrom": "2026-11-01"},
             {"keyId": "2026-05", "publicKey": tsf.public_key(RETIRED_KEY), "status": "retired",

@@ -7,6 +7,7 @@
   "verify": "https://tando.me/verify",
   "api": "https://api.example.com/statements",
   "ownerCheck": true,
+  "ownerConfirmation": true,
   "keys": [
     {
       "keyId": "2026-11",

@@ -28,9 +28,16 @@ The statement (PDF or printout), and a phone or computer with internet.
    Check it matches the document in front of you: issuer, statement number,
    period, number of payments and totals. If anything differs, do not rely on
    the document.
-4. **Confirm the account owner** (if the issuer offers it). With the person
-   who gave you the statement present, start the check. They receive a
-   request on their phone and choose the number your screen shows.
+4. **Confirm the account owner** (if the issuer offers it). There are two
+   ways, and the page shows which apply:
+   - **Live check.** With the person who gave you the statement present,
+     start the check. They receive a request on their phone and choose the
+     number your screen shows. Watch them do it: that is what ties the
+     account to the person in front of you.
+   - **Confirmed in advance.** The page may say "The account owner confirmed
+     this statement on" a date. The owner did that beforehand in the
+     issuer's app. It shows the owner stood behind the statement on that
+     date. It does not show that the person who sent it to you is the owner.
 
 ## Read the issuer's name carefully
 
