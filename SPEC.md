@@ -430,6 +430,9 @@ Pages poll every 2 seconds and stop at any status other than `pending`.
   device or key).
 - An answer counts once, only while pending and unexpired, and only from
   the holder's account. A wrong number fails the challenge.
+- The issuer MUST NOT describe an approval as proof of who the presenter
+  is. The protocol cannot tell where the holder was when they approved
+  ([section 13.2](#132-what-the-checks-do-and-do-not-prove)).
 - The notification MUST NOT reveal the statement's contents.
 - Approval SHOULD require the holder to unlock (PIN or biometric) and SHOULD
   be signed by a key the holder's app holds. SMS-only or email-only approval
@@ -601,6 +604,16 @@ A reference page is in [reference/verify-page/](reference/verify-page/).
   preimage or on-chain output, and each rail reference, can be checked
   independently of the issuer, and that is why they are printed.
 - They do not prove holdings. A statement is activity.
+- They do not prove who the holder is. The sealed details name an account
+  by its fingerprint and carry no name. A name printed on the PDF is
+  covered by the original-file check only, and it means what the issuer
+  knows: an issuer that has not verified a customer's identity MUST NOT
+  print their name in a way that suggests it has.
+- The owner check proves that someone in control of the account approved.
+  It ties the account to the person in front of the reviewer only when the
+  reviewer watches that person approve a live check: a holder can approve
+  from anywhere, for anyone. A confirmation in advance never ties the
+  account to the presenter.
 
 ### 13.3 Key compromise
 
@@ -673,3 +686,6 @@ adopts or forks this standard can pick them up.
   never heard of, using Nostr.
 - [Reference issuer](docs/future/reference-issuer.md) (open for
   contribution): standalone issuing code any app can run.
+- [Holder name](docs/future/holder-name.md) (open question): whether an
+  issuer that has verified a customer's identity can seal their name
+  without putting it in the token.
