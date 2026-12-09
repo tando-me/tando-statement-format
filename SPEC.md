@@ -195,8 +195,12 @@ every row and the root without asking the issuer:
 | everything else | Exactly as stored. |
 
 Where on the page and in what style is the issuer's choice. For Lightning
-rows the issuer SHOULD also print the payment preimage when it holds it: the
-preimage proves settlement, because its SHA-256 is the payment hash.
+rows the issuer SHOULD also print the payment preimage when it holds it. Its
+SHA-256 is the payment hash. It proves settlement where the issuer paid an
+invoice someone else created. Where the issuer's own node created the
+invoice, the issuer knew the preimage before payment, and the issuer MUST
+NOT describe it as proof of settlement
+([section 13.2](#132-what-the-checks-do-and-do-not-prove)).
 
 ## 6. Transaction set root
 
@@ -521,9 +525,16 @@ A reference page is in [reference/verify-page/](reference/verify-page/).
 
 - They prove the issuer issued these exact details and still stands behind
   them, and (with the file check) that the file is the original.
-- They do not prove the issuer's data was correct. Each row's Lightning
-  preimage or on-chain output, and each rail reference, can be checked
-  independently of the issuer, and that is why they are printed.
+- They do not prove the issuer's data was correct. Each row names its
+  payment on the payment's own network, and that is why those references
+  are printed: a row can be matched against a record the issuer does not
+  control. An on-chain output can be looked up by anyone, and shows the
+  amount and time but not whose output it is. A Lightning preimage proves
+  settlement only where the issuer did not create the invoice; otherwise
+  the independent record is the other party's wallet. A rail reference can
+  be checked by the rail or the other party, and usually has no public
+  lookup. Issuers and verify pages MUST NOT say a row can be checked
+  without trusting the issuer unless that holds for that row.
 - They do not prove holdings. A statement is activity.
 
 ### 13.3 Key compromise
