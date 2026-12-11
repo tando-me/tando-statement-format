@@ -368,6 +368,20 @@ may be checked:
 - its status: `issued` or `revoked`, with the revocation time and reason,
 - whatever private link back to the account and rows the issuer needs.
 
+A statement with no record reads as "not issued by this issuer", which is
+what a reviewer is shown for a forgery. So losing records harms the holders
+whose statements they were:
+
+- The record MUST be stored durably before the PDF is released, and kept at
+  least as safely as the issuer's payment data.
+- Backups MUST cover the records. Before restoring from a backup, the
+  issuer finds out which statements were issued after it was taken: once
+  restored, those statements are genuine and will be refused.
+- An issuer that has lost records MUST tell the affected holders and issue
+  their statements again. It SHOULD NOT rebuild a record from a file a
+  holder sends back: a record made that way vouches for whatever the file
+  says.
+
 A record's content never changes after issue. Revocation changes only the
 status. Revocation is an issuer action for incidents (a statement issued
 from wrong data, a key compromise), never a holder action, and it is never
@@ -734,7 +748,7 @@ reason verify pages check online.
 - [ ] Every row value printed exactly or through a [5.1](#51-what-the-page-must-show) transform
 - [ ] Root, header and seal reproduce `test-vectors/tsf1.json` byte for byte
 - [ ] Token in a QR code and in `/Keywords`, uncompressed info dictionary
-- [ ] Record (with `documentSha256`) stored before the PDF is released
+- [ ] Record (with `documentSha256`) stored durably before the PDF is released, and covered by backups
 - [ ] `POST {api}/status` answers from the record, never from the seal alone
 - [ ] Live owner check either absent (`false`) or exactly as [section 11](#11-the-owner-check-optional): the holder types the number, and challenges are limited per statement
 - [ ] Confirmation in advance either absent or as [11.4](#114-confirmation-in-advance): holder-only, at most 30 days, withdrawable

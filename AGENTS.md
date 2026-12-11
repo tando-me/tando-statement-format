@@ -38,7 +38,10 @@ Before writing code, find out (from the codebase or by asking):
 4. **Their time zone offset** for printed times (SPEC 7, `utcOffset`).
 5. **Key custody.** Where the signing private key will live (environment
    secret, KMS-style signer, HSM). It must never be committed or logged.
-6. **Where the statement record lives** (SPEC 10.1) and how long it is kept.
+6. **Where the statement record lives** (SPEC 10.1), how long it is kept,
+   and how it is backed up. A statement whose record is lost is shown to
+   reviewers as not issued, the same as a forgery. Ask what happens to
+   statements issued after the newest backup if the database is restored.
 7. **Whether they can offer the owner check** (SPEC 11): do they have an app
    that can receive a push and hold a key? If not, set `ownerCheck: false`
    and skip it. Ask separately about confirmation in advance (SPEC 11.4),
@@ -113,4 +116,6 @@ data.
   prints `VALID` for a statement from their staging environment.
 - The reference verify page, pointed at staging, passes every check for a
   freshly issued statement, and refuses an edited copy.
+- The statement records are in the backups, and the team knows which
+  statements a restore would lose and how their holders would be told.
 - The conformance checklist in SPEC section 15 is ticked.
