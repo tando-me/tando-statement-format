@@ -420,8 +420,11 @@ status would be `"issued"`.
 The issuer creates a challenge that expires 60 seconds later, picks a
 random two-digit `matchNumber` (10 to 99), and asks the account holder to
 approve, through a channel only the holder controls. The holder is shown the
-statement number, the time, and three numbers: `matchNumber` and two
-different decoys.
+statement number and the time, and types the two digits the reviewer's
+screen shows. The issuer MUST NOT show `matchNumber` to the holder, or
+offer numbers to pick from: a holder who taps without reading would then
+approve a request they never started one time in three. Typed, a blind
+guess is right one time in ninety.
 
 Response (HTTP 200):
 
@@ -438,8 +441,8 @@ when approved.
 | Status | Meaning |
 |---|---|
 | `pending` | Waiting for the holder. |
-| `approved` | The holder approved and chose `matchNumber`. |
-| `wrong-number` | The holder chose a decoy. The check failed; a new one must be started. |
+| `approved` | The holder approved and typed `matchNumber`. |
+| `wrong-number` | The holder typed a different number. The check failed; a new one must be started. |
 | `denied` | The holder refused. |
 | `expired` | 60 seconds passed. |
 
@@ -461,12 +464,18 @@ Pages poll every 2 seconds and stop at any status other than `pending`.
   is weak (SIM swaps, shared inboxes). An issuer that uses it MUST NOT
   describe the result to its own customers or reviewers more strongly than
   "approved by a code sent to the account's phone".
-- Abuse limits: at most 3 challenges per statement per 10 minutes and 10
-  per client IP per hour are RECOMMENDED.
+- Anyone holding a statement can start a check, and each one reaches the
+  holder's phone. So the issuer MUST limit them: at most 3 challenges per
+  statement per 10 minutes, and never more than one pending per statement
+  (a new challenge cancels the one before it). At most 10 per client IP
+  per hour is RECOMMENDED.
+- The issuer SHOULD let the holder turn requests off for a statement.
+  While they are off, `POST {api}/owner-check` answers HTTP 403 and
+  nothing is sent to the holder.
 
 How Tando does it (one good approach, not required): the app holds a
 BIP-340 key per install; the server sends a generic push; the app opens a
-screen reachable only from that push; the holder unlocks, picks a number,
+screen reachable only from that push; the holder unlocks, types the number,
 and the app sends the answer signed with its key (NIP-98).
 
 ### 11.4 Confirmation in advance
@@ -715,7 +724,7 @@ reason verify pages check online.
 - [ ] Token in a QR code and in `/Keywords`, uncompressed info dictionary
 - [ ] Record (with `documentSha256`) stored before the PDF is released
 - [ ] `POST {api}/status` answers from the record, never from the seal alone
-- [ ] Live owner check either absent (`false`) or exactly as [section 11](#11-the-owner-check-optional)
+- [ ] Live owner check either absent (`false`) or exactly as [section 11](#11-the-owner-check-optional): the holder types the number, and challenges are limited per statement
 - [ ] Confirmation in advance either absent or as [11.4](#114-confirmation-in-advance): holder-only, at most 30 days, withdrawable
 - [ ] Holders can request only their own statements; rate limits in place
 - [ ] The statement says it records activity, not holdings

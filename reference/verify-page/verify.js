@@ -370,7 +370,7 @@
     $("ownerStart").disabled = true; show("ownerResult", false);
     startOwner().then(function (c) {
       $("matchNum").textContent = String(c.matchNumber);
-      $("ownerHint").textContent = c.notified ? "Ask them to open the request from " + state.issuer.name + " and choose this number."
+      $("ownerHint").textContent = c.notified ? "Ask them to open the request from " + state.issuer.name + " and type this number."
                                                : "The request could not be delivered. Ask them to open the " + state.issuer.name + " app, where it will appear.";
       show("ownerWait", true);
       var expires = Date.parse(c.expiresAt);
@@ -386,7 +386,7 @@
             show("ownerButtons", false);
             finish(when);
           } else if (s.status === "denied") { stopOwner(); show("ownerWait", false); ownerNote("warn", "The account owner declined the request."); }
-          else if (s.status === "wrong-number") { stopOwner(); show("ownerWait", false); ownerNote("warn", "A different number was chosen. Start the check again."); }
+          else if (s.status === "wrong-number") { stopOwner(); show("ownerWait", false); ownerNote("warn", "A different number was typed. Start the check again."); }
           else if (s.status === "expired" || left === 0) { stopOwner(); show("ownerWait", false); ownerNote("warn", "No approval within 60 seconds. Start the check again."); }
         });
       }, 2000);
