@@ -5,7 +5,9 @@
 (function () {
   "use strict";
 
-  var C = window.TsfCrypto;
+  var C = window.TsfCrypto, Core = window.TsfCore || {};
+  var parseToken = Core.parseToken, checkSeal = Core.checkSeal, concat = Core.concat, hex = Core.hex, HEX64 = Core.HEX64;
+  function advanceConfirmation(rec) { return Core.advanceConfirmation(rec, Date.now()); }
   var $ = function (id) { return document.getElementById(id); };
   var KNOWN_URL = "known-issuers.json";
   var FETCH_MS = 10000, CHECK_MS = 900, MAX_BYTES = 65536;
@@ -21,84 +23,6 @@
   }
 
   var state = { seq: 0, token: null, header: null, issuer: null, record: null, file: null, known: false };
-
-  // ------------------------------------------------------------ format
-
-  function refuse(code, text) { var e = new Error(text); e.code = code; return e; }
-
-  function b64urlToBytes(s) {
-    if (!/^[A-Za-z0-9_-]+$/.test(s) || s.length % 4 === 1) throw refuse("malformed", "not base64url");
-    s = s.replace(/-/g, "+").replace(/_/g, "/");
-    while (s.length % 4) s += "=";
-    var bin = atob(s), out = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-    return out;
-  }
-  function hex(b) { var h = ""; for (var i = 0; i < b.length; i++) h += (b[i] < 16 ? "0" : "") + b[i].toString(16); return h; }
-  function unhex(h) { var o = new Uint8Array(h.length / 2); for (var i = 0; i < o.length; i++) o[i] = parseInt(h.substr(i * 2, 2), 16); return o; }
-  function ascii(s) { return new TextEncoder().encode(s); }
-  function concat(a, b) { var o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; }
-  function tagged(tag, data) { var t = C.sha256(ascii(tag)); return C.sha256(concat(concat(t, t), data)); }
-
-  // SPEC section 4: objects, printable-ASCII strings, integers 0..2^53-1. Nothing else.
-  function canonical(v) {
-    if (typeof v === "number") {
-      if (!Number.isSafeInteger(v) || v < 0) throw refuse("not-canonical", "number not allowed");
-      return String(v);
-    }
-    if (typeof v === "string") {
-      if (!/^[\x20-\x7e]*$/.test(v)) throw refuse("not-canonical", "non-ASCII string");
-      return JSON.stringify(v);
-    }
-    if (v && typeof v === "object" && !Array.isArray(v)) {
-      return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + canonical(v[k]); }).join(",") + "}";
-    }
-    throw refuse("not-canonical", "value not allowed");
-  }
-
-  var HEX64 = /^[0-9a-f]{64}$/, DAY = /^\d{4}-\d{2}-\d{2}$/, INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
-  var RULES = {
-    format: null,
-    issuer: /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/,
-    keyId: /^[A-Za-z0-9._-]{1,32}$/,
-    statementNo: /^[A-Z0-9-]{1,40}$/,
-    account: HEX64, periodStart: DAY, periodEnd: DAY,
-    utcOffset: /^[+-](0\d|1[0-4]):[0-5]\d$/,
-    issuedAt: INSTANT, count: "int", satsIn: "int", satsOut: "int", merkleRoot: HEX64
-  };
-  function validDay(s) { var d = new Date(s + "T00:00:00Z"); return !isNaN(d) && d.toISOString().slice(0, 10) === s; }
-
-  function parseToken(token) {
-    if (typeof token !== "string" || token.length > 4096) throw refuse("malformed", "too long");
-    var parts = token.split(".");
-    if (parts.length !== 2) throw refuse("malformed", "two parts expected");
-    var bytes = b64urlToBytes(parts[0]), sig = b64urlToBytes(parts[1]);
-    if (sig.length !== 64) throw refuse("malformed", "signature length");
-    var text = "";
-    for (var i = 0; i < bytes.length; i++) { if (bytes[i] > 0x7e) throw refuse("malformed", "not ASCII"); text += String.fromCharCode(bytes[i]); }
-    var h;
-    try { h = JSON.parse(text); } catch (e) { throw refuse("malformed", "not JSON"); }
-    if (!h || typeof h !== "object" || Array.isArray(h)) throw refuse("malformed", "not an object");
-    if (h.format !== "tsf/1") throw refuse("unsupported-format", String(h.format));
-    if (canonical(h) !== text) throw refuse("not-canonical", "bytes not canonical");
-    Object.keys(h).forEach(function (k) { if (!(k in RULES) && k !== "fiat") throw refuse("invalid-field", "unknown field " + k); });
-    Object.keys(RULES).forEach(function (k) {
-      var r = RULES[k];
-      if (!(k in h)) throw refuse("invalid-field", "missing " + k);
-      if (r === "int") { if (typeof h[k] !== "number") throw refuse("invalid-field", k); }
-      else if (r && !(typeof h[k] === "string" && r.test(h[k]))) throw refuse("invalid-field", k);
-    });
-    if (!validDay(h.periodStart) || !validDay(h.periodEnd) || h.periodStart > h.periodEnd) throw refuse("invalid-field", "period");
-    if ("fiat" in h) {
-      var cur = Object.keys(h.fiat);
-      if (!cur.length) throw refuse("invalid-field", "fiat");
-      cur.forEach(function (c) {
-        var t = h.fiat[c];
-        if (!/^[A-Z]{3}$/.test(c) || typeof t !== "object" || Object.keys(t).sort().join() !== "in,out") throw refuse("invalid-field", "fiat." + c);
-      });
-    }
-    return { header: h, bytes: bytes, sig: sig };
-  }
 
   // ------------------------------------------------------------ issuer
 
@@ -148,13 +72,6 @@
     if (known) return Promise.resolve(known);
     return fetchJson(KNOWN_URL).then(function (r) { known = (r.json && Array.isArray(r.json.issuers)) ? r.json.issuers : []; return known; },
                                      function () { known = []; return known; });
-  }
-
-  function checkSeal(parsed, issuer) {
-    var key = issuer.keys.filter(function (k) { return k && k.keyId === parsed.header.keyId && HEX64.test(k.publicKey || ""); })[0];
-    if (!key) return "no-key";
-    try { return C.schnorr.verify(parsed.sig, tagged("TSF/1 header", parsed.bytes), unhex(key.publicKey)) ? "ok" : "bad-signature"; }
-    catch (e) { return "bad-signature"; }
   }
 
   function checkStatus(token, issuer) {
@@ -343,16 +260,6 @@
     }).catch(function () { $("err1").textContent = "That file could not be read."; show("err1", true); });
   }
 
-  // SPEC 11.4: two well-formed instants, standing now, for at most 30 days.
-  // Anything else is ignored, as if the issuer had sent none.
-  function advanceConfirmation(rec) {
-    var c = rec && rec.ownerConfirmation;
-    if (!c || typeof c !== "object" || !INSTANT.test(c.confirmedAt || "") || !INSTANT.test(c.expiresAt || "")) return null;
-    var from = Date.parse(c.confirmedAt), to = Date.parse(c.expiresAt), now = Date.now();
-    if (isNaN(from) || isNaN(to) || from > now || to <= now || to - from > 30 * 86400000) return null;
-    return { on: c.confirmedAt.slice(0, 10), until: c.expiresAt.slice(0, 10) };
-  }
-
   // ------------------------------------------------------------ step 3
 
   $("match").addEventListener("click", function () {
@@ -458,7 +365,7 @@
   $("file").addEventListener("change", function (e) { readPdf(e.target.files[0]); e.target.value = ""; });
   $("chooseFile").addEventListener("click", function () { $("file").click(); });
 
-  if (!C || !C.schnorr) { $("err1").textContent = "The checker did not load. Reload the page."; show("err1", true); return; }
+  if (!C || !C.schnorr || !Core.parseToken) { $("err1").textContent = "The checker did not load. Reload the page."; show("err1", true); return; }
   reset();
   if (location.hash.length > 1) load(location.hash.slice(1), "link");
 })();

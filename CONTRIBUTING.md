@@ -33,8 +33,9 @@ recognises.
 ## Process
 
 1. Open an issue describing the problem before writing a large change.
-2. Pull requests run `python3 -I verifier/verify_statement.py --vectors test-vectors/tsf1.json`
-   and `python3 -I tools/make_vectors.py` (which must leave the committed
+2. Pull requests run `python3 -I verifier/verify_statement.py --vectors test-vectors/tsf1.json`,
+   `node reference/verify-page/test/run-vectors.js`, and
+   `python3 -I tools/make_vectors.py` (which must leave the committed
    files unchanged).
 3. A maintainer reviews. Format changes need agreement from at least one
    issuer besides the proposer.
