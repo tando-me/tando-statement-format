@@ -44,9 +44,10 @@ and within a minute knows whether:
 - the person showing it owns the account (**owner check**, where the app
   offers it).
 
-Every payment on the statement also carries its own proof (a Lightning
-preimage, an on-chain output, a mobile money receipt) that can be checked
-without trusting the issuer at all.
+Every payment on the statement also carries its own reference (a Lightning
+payment hash and preimage, an on-chain output, a mobile money receipt). Each
+one can be matched against a record the issuer does not control: the Bitcoin
+blockchain, the other party's wallet, or the payment rail's own records.
 
 **Coming next: a Bitcoin timestamp.** A hash of each statement is anchored
 in a Bitcoin block with [OpenTimestamps](https://opentimestamps.org), at no

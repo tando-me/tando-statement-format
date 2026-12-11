@@ -83,11 +83,27 @@ it, and the rail binds the counterparty on its own side.
 
 ### Payment proofs on every row
 
-A Lightning payment hash plus its preimage is a receipt anyone can check:
-the preimage's SHA-256 must equal the hash, and only a settled payment
-reveals the preimage. An on-chain output can be looked up in any block
-explorer. A mobile money receipt number can be checked with the rail. Each
-row can be checked without trusting the issuer at all.
+Every row names the payment on its own network, so it can be matched against
+a record the issuer does not control. What each reference shows, and to whom:
+
+- **Lightning.** Anyone can check that the preimage's SHA-256 equals the
+  payment hash. What that proves depends on who created the invoice. If
+  someone else created it and the issuer paid it, the issuer could only have
+  learned the preimage by paying, so it proves settlement. If the issuer's
+  own node created the invoice, the issuer chose the preimage before anyone
+  paid, and showing it proves nothing by itself. The other party's wallet
+  still holds the same hash and preimage, and that is the independent record.
+- **On-chain.** Anyone can look up the output in a block explorer and see
+  that it exists, its amount and when it confirmed. That does not show whose
+  output it is.
+- **Local money.** The rail's reference, such as an M-Pesa receipt number,
+  is the same one the other party received and the rail holds. There is
+  usually no public lookup, so this is a check for the rail or the other
+  party, not for a stranger.
+
+These are cross-checks, not proof that stands alone. A reviewer who doubts a
+row has somewhere to look that the issuer cannot edit. The spec does not
+claim more than that.
 
 ### The account fingerprint
 
