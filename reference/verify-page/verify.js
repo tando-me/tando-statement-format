@@ -22,7 +22,7 @@
     if (q.get("known")) KNOWN_URL = q.get("known");
   }
 
-  var state = { seq: 0, token: null, header: null, issuer: null, record: null, file: null, known: false };
+  var state = { seq: 0, token: null, header: null, issuer: null, record: null, file: null, known: false, leakedKey: false };
 
   // ------------------------------------------------------------ issuer
 
@@ -152,7 +152,7 @@
     ["r2", "card", "matchAsk", "mismatch", "ownerAdvance", "ownerOff", "ownerOn", "ownerWait", "ownerResult", "final", "finalKnown", "fileAgain", "err1"].forEach(function (id) { show(id, false); });
     show("ownerButtons", true);
     show("s3intro", true);
-    state.record = null; state.issuer = null;
+    state.record = null; state.issuer = null; state.leakedKey = false;
   }
 
   var MESSAGES = {
@@ -179,18 +179,25 @@
       var issuer = both[0];
       state.issuer = issuer;
       var seal = checkSeal(parsed, issuer);
-      if (seal !== "ok") {
+      // SPEC 13.3: a leaked key's seal proves nothing alone, but the issuer's
+      // record still tells a statement it issued from a forgery. Go on to it.
+      state.leakedKey = seal === "key-compromised";
+      if (seal !== "ok" && !state.leakedKey) {
         stepState(2, "stopped");
         if (seal === "no-key") {
           mark("seal", "warn", "Sealed with a key " + parsed.header.issuer + " does not publish.");
           note("r2", "warn", "Cannot be checked.", "Do not rely on this statement until the issuer confirms it.");
+        } else if (seal === "key-dates") {
+          mark("seal", "bad", "The statement is dated outside the time " + parsed.header.issuer + " used this key.");
+          note("r2", "bad", "Not genuine.", "Do not rely on it.");
         } else {
           mark("seal", "bad", "The digital seal does not match the statement's details.");
           note("r2", "bad", "Not genuine.", "The details were changed after sealing, or the statement was not issued by " + parsed.header.issuer + ". Do not rely on it.");
         }
         return;
       }
-      mark("seal", "ok", "The details carry " + parsed.header.issuer + "'s digital seal and have not been changed.");
+      if (state.leakedKey) mark("seal", "warn", parsed.header.issuer + " has reported the key that sealed this statement as leaked. The seal no longer proves who made it, so the next check decides.");
+      else mark("seal", "ok", "The details carry " + parsed.header.issuer + "'s digital seal and have not been changed.");
       mark("record", "busy", "Asking " + parsed.header.issuer + "…");
       return pace(checkStatus(token, issuer)).then(function (s) {
         if (!current()) return;
@@ -206,7 +213,8 @@
           mark("record", map[0], map[1]); note("r2", map[0], map[2], map[3]);
           return;
         }
-        mark("record", "ok", "The issuer issued this statement and has not withdrawn it.");
+        mark("record", "ok", state.leakedKey ? "The issuer's record holds this exact statement, and it has not been withdrawn."
+                                             : "The issuer issued this statement and has not withdrawn it.");
         renderCard(parsed.header, issuer);
         mark("file", "busy", "Comparing the file with the issuer's record…");
         return pace(Promise.resolve()).then(function () {
@@ -288,7 +296,9 @@
     stepState(4, "done"); stepState(5, "done");
     var fileOk = $("m-file").classList.contains("ok");
     var issuer = state.header.issuer;
-    var what = "It carries " + issuer + "'s digital seal" + (fileOk ? ", the file is unchanged," : "") + " and it matches what " + issuer + " recorded";
+    var what = state.leakedKey
+      ? "It matches what " + issuer + " recorded" + (fileOk ? ", and the file is unchanged" : "") + ". The key that sealed it has since leaked, so this result rests on " + issuer + "'s record and not on the seal"
+      : "It carries " + issuer + "'s digital seal" + (fileOk ? ", the file is unchanged," : "") + " and it matches what " + issuer + " recorded";
     // SPEC 12.2: the result names the domain and is never a bare "Verified".
     // SPEC 12.2: "owner confirmed" is for the live check only; a confirmation
     // in advance is always reported with its date.

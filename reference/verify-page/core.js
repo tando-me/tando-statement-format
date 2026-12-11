@@ -86,10 +86,23 @@ var TsfCore = (function () {
 
   function checkSeal(parsed, issuer) {
     if (!issuer || issuer.issuer !== parsed.header.issuer || !Array.isArray(issuer.keys)) return "no-key";
-    var key = issuer.keys.filter(function (k) { return k && k.keyId === parsed.header.keyId && HEX64.test(k.publicKey || ""); })[0];
+    var key = issuer.keys.filter(function (k) { return k && k.keyId === parsed.header.keyId && wellFormedKey(k); })[0];
     if (!key) return "no-key";
-    try { return C.schnorr.verify(parsed.sig, tagged("TSF/1 header", parsed.bytes), unhex(key.publicKey)) ? "ok" : "bad-signature"; }
+    try { if (!C.schnorr.verify(parsed.sig, tagged("TSF/1 header", parsed.bytes), unhex(key.publicKey))) return "bad-signature"; }
     catch (e) { return "bad-signature"; }
+    // SPEC 13.3: a leaked key's seal proves nothing alone. The caller decides
+    // whether it can ask the issuer's record instead.
+    if (key.status === "compromised") return "key-compromised";
+    var issued = parsed.header.issuedAt.slice(0, 10);
+    if (issued < key.validFrom || issued > (key.retiredAt || "9999-12-31")) return "key-dates";
+    return "ok";
+  }
+
+  function wellFormedKey(k) {
+    function day(v) { return typeof v === "string" && DAY.test(v) && validDay(v); }
+    return typeof k.publicKey === "string" && HEX64.test(k.publicKey) &&
+      ["current", "retired", "compromised"].indexOf(k.status) >= 0 && day(k.validFrom) &&
+      ("retiredAt" in k ? day(k.retiredAt) : k.status === "current");
   }
 
   // SPEC 11.4: two well-formed instants, standing now, for at most 30 days.

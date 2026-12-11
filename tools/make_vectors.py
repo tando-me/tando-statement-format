@@ -25,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ISSUER_KEY = "0000000000000000000000000000000000000000000000000000000000000003"
 RETIRED_KEY = "0000000000000000000000000000000000000000000000000000000000000005"
 OTHER_KEY = "0000000000000000000000000000000000000000000000000000000000000002"
+LEAKED_KEY = "000000000000000000000000000000000000000000000000000000000000000b"
 VERIFY_PAGE = "https://tando.me/verify"
 
 
@@ -302,6 +303,20 @@ def main():
          "token": "A" * 4100 + "." + tsf.b64url(sig)},
     ]
 
+    # SPEC 3.2: what a key's status and dates mean for a seal it made.
+    def sealed_by(name, expect, about, key, **changes):
+        negatives.append({"name": name, "expect": expect, "about": about,
+                          "token": signed_token(tsf.canonical_json(variant(**changes)).encode(), key)})
+
+    sealed_by("compromised-key", "key-compromised",
+              "validly sealed, by a key the issuer has since reported as leaked. An offline tool refuses it; "
+              "a verify page goes on to the issuer's record, which decides",
+              LEAKED_KEY, keyId="2025-11", issuedAt="2026-03-01T06:00:00Z")
+    sealed_by("before-key-dates", "key-dates", "issuedAt is the day before the key's validFrom",
+              RETIRED_KEY, keyId="2026-05", issuedAt="2026-04-30T23:59:59Z")
+    sealed_by("after-key-dates", "key-dates", "issuedAt is the day after the key's retiredAt",
+              RETIRED_KEY, keyId="2026-05", issuedAt="2026-10-02T00:00:00Z")
+
     # Rows a holder might present. Each is checked against the sample token
     # unless it carries its own.
     def rows_with(change):
@@ -418,9 +433,11 @@ def main():
         "ownerCheck": True,
         "ownerConfirmation": True,
         "keys": [
-            {"keyId": "2026-11", "publicKey": tsf.public_key(ISSUER_KEY), "status": "current", "validFrom": "2026-11-01"},
+            {"keyId": "2026-11", "publicKey": tsf.public_key(ISSUER_KEY), "status": "current", "validFrom": "2026-10-01"},
             {"keyId": "2026-05", "publicKey": tsf.public_key(RETIRED_KEY), "status": "retired",
-             "validFrom": "2026-05-01", "retiredAt": "2026-11-01"},
+             "validFrom": "2026-05-01", "retiredAt": "2026-10-01"},
+            {"keyId": "2025-11", "publicKey": tsf.public_key(LEAKED_KEY), "status": "compromised",
+             "validFrom": "2025-11-01", "retiredAt": "2026-05-01"},
         ],
     }
     os.makedirs(os.path.join(ROOT, "examples/example.com/.well-known"), exist_ok=True)

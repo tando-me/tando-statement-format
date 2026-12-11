@@ -97,9 +97,9 @@ Each entry in `keys`:
 |---|---|---|
 | `keyId` | yes | Matches the header's `keyId`. `[A-Za-z0-9._-]{1,32}`. Never reused for a different key. |
 | `publicKey` | yes | 32-byte x-only secp256k1 public key, 64 lowercase hex characters (BIP-340). |
-| `status` | yes | `"current"` (signs new statements) or `"retired"` (no longer signs). |
-| `validFrom` | yes | Date the key started signing, `YYYY-MM-DD`. |
-| `retiredAt` | no | Date the key stopped signing. |
+| `status` | yes | `"current"` (signs new statements), `"retired"` (no longer signs) or `"compromised"` (leaked, see [section 13.3](#133-key-compromise)). |
+| `validFrom` | yes | The first day the key sealed statements, as a UTC date, `YYYY-MM-DD`. |
+| `retiredAt` | unless `"current"` | The last day the key sealed statements, as a UTC date. |
 
 Rules:
 
@@ -109,6 +109,17 @@ Rules:
 - An issuer SHOULD have exactly one `"current"` key.
 - Verifiers MUST accept seals from `"retired"` keys. Whether a statement is
   still valid is the status API's answer, not the key's status.
+- Verifiers MUST refuse a statement whose `issuedAt`, as a UTC date, is
+  before the key's `validFrom` or after its `retiredAt` (result
+  `key-dates`). Both days are included. `issuedAt` is written by whoever
+  holds the key, so this does not stop a thief dating a forgery inside the
+  key's dates. It does stop a retired key sealing anything dated after it
+  was retired.
+- A seal from a `"compromised"` key proves nothing by itself (result
+  `key-compromised`). A verify page goes on to the issuer's record and
+  relies on that alone. A verifier that cannot ask the issuer MUST refuse.
+- A key entry with an unknown `status`, or without the dates its status
+  needs, is treated as not published (`no-key`).
 - Verifiers MUST fetch the file from exactly that address, MUST NOT follow
   a redirect, and MUST stop reading at 64 KB. A redirect would let another
   host supply the issuer's keys.
@@ -556,6 +567,8 @@ Verifiers SHOULD use these codes (the test vectors do):
 | `not-canonical` | Header bytes not canonical | Not genuine |
 | `invalid-field` | A header value breaks its rule | Not genuine |
 | `no-key` | Issuer does not publish this key | Cannot be checked; do not rely on it |
+| `key-dates` | Issued outside the dates the issuer used this key | Not genuine |
+| `key-compromised` | Sealed with a key the issuer has reported as leaked | On a verify page: the seal no longer counts, the issuer's record decides. Offline: cannot be checked here |
 | `bad-signature` | Seal does not match | Not genuine |
 | `unknown` | Issuer has no record | Not issued by this issuer |
 | `revoked` | Issuer withdrew it | Withdrawn on <date> |
@@ -632,12 +645,25 @@ A reference page is in [reference/verify-page/](reference/verify-page/).
 
 ### 13.3 Key compromise
 
-If a signing key leaks: publish a new key as `"current"`, mark the old one
-`"retired"`, and revoke every record sealed by the leaked key. The status
-API protects online checks immediately, because forged tokens have no
-record. Offline checks with the leaked key cannot tell forgeries from real
-statements; that is the limit of any signature scheme, and the reason
-verify pages check online.
+If a signing key leaks, the issuer:
+
+1. Publishes a new key as `"current"` and marks the leaked one
+   `"compromised"`, at once. `"retired"` is for routine rotation only: it
+   tells verifiers the key's seals are still good.
+2. Leaves the records of genuine statements as they are. A forged token has
+   no record, so the status API answers `"unknown"` for it, and every
+   statement the issuer really issued still checks online. Revoking them
+   all would punish holders and stop no forgery.
+3. Reviews the records created since the key could have leaked, and revokes
+   any it cannot account for. Whoever took the key may also have reached
+   the system that issues statements.
+
+From then on a seal from that key proves nothing by itself. A verify page
+says so and relies on the issuer's record. A tool that cannot ask the
+issuer refuses the statement, because it cannot tell a forgery from a real
+one. A tool working from a copy of `statements.json` saved before the leak
+cannot know at all. That is the limit of any signature scheme, and the
+reason verify pages check online.
 
 ### 13.4 Other requirements
 
@@ -666,6 +692,7 @@ verify pages check online.
 
 - [ ] `statements.json` served as in [3.2](#32-statementsjson), CORS open, no redirect
 - [ ] Signing key used only for statements; vetted BIP-340 library
+- [ ] Every key published with its status and dates; a leaked key marked `"compromised"`, never `"retired"`
 - [ ] Account fingerprint is stable, unique and not reversible ([7.1](#71-the-account-fingerprint))
 - [ ] Rows: completed payments only, ordered, no counterparty data in the leaf
 - [ ] Every row value printed exactly or through a [5.1](#51-what-the-page-must-show) transform
@@ -681,6 +708,7 @@ verify pages check online.
 ### Verify page
 
 - [ ] Every negative test vector refused with its expected code
+- [ ] A seal from a `"compromised"` key never counted; the issuer's record decides
 - [ ] Every `ownerConfirmationCases` vector shown or ignored as expected
 - [ ] Checks run and shown in the [section 12](#12-verifying-a-statement) order
 - [ ] PDF hashed in the browser; bytes never uploaded

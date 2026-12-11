@@ -13,14 +13,21 @@
       "keyId": "2026-11",
       "publicKey": "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
       "status": "current",
-      "validFrom": "2026-11-01"
+      "validFrom": "2026-10-01"
     },
     {
       "keyId": "2026-05",
       "publicKey": "2f8bde4d1a07209355b4a7250a5c5128e88b84bddc619ab7cba8d569b240efe4",
       "status": "retired",
       "validFrom": "2026-05-01",
-      "retiredAt": "2026-11-01"
+      "retiredAt": "2026-10-01"
+    },
+    {
+      "keyId": "2025-11",
+      "publicKey": "774ae7f858a9411e5ef4246b70c65aac5649980be5c17891bbec17895da008cb",
+      "status": "compromised",
+      "validFrom": "2025-11-01",
+      "retiredAt": "2026-05-01"
     }
   ]
 }

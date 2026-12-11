@@ -55,7 +55,9 @@ Before writing code, find out (from the codebase or by asking):
    test that pins aux to zero.
 2. **Refusals.** Make a verifier function refuse every entry in
    `negative` with its `expect` code, and refuse `editedRows` and every
-   entry in `rowCases`. Accept `retiredKeyToken`. If you build a verify
+   entry in `rowCases`. Accept `retiredKeyToken`. The `compromised-key`
+   entry is refused by a tool that cannot ask the issuer; a verify page
+   carries on to the issuer's record instead (SPEC 13.3). If you build a verify
    page, make it treat each entry in `ownerConfirmationCases` as stated.
 3. **The row builder.** From the company's payment data, build rows
    (SPEC 5): completed payments only, ordered by completion time, values

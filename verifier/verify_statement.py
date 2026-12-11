@@ -235,17 +235,30 @@ def find_key(statements_json, header):
     if statements_json.get("issuer") != header["issuer"]:
         raise Refused("no-key", "statements.json belongs to a different issuer")
     for k in statements_json["keys"]:
-        if not isinstance(k, dict) or not isinstance(k.get("publicKey"), str):
-            continue
-        if k.get("keyId") == header["keyId"] and HEX64.match(k["publicKey"]):
-            return bytes.fromhex(k["publicKey"])
+        if isinstance(k, dict) and k.get("keyId") == header["keyId"] and well_formed_key(k):
+            return k
     raise Refused("no-key", f"keyId {header['keyId']} is not published by {header['issuer']}")
 
 
+def well_formed_key(k):
+    def day(v):
+        return isinstance(v, str) and DAY.match(v) and valid_day(v)
+    return (isinstance(k.get("publicKey"), str) and HEX64.match(k["publicKey"])
+            and k.get("status") in ("current", "retired", "compromised")
+            and day(k.get("validFrom"))
+            and (day(k["retiredAt"]) if "retiredAt" in k else k["status"] == "current"))
+
+
 def check_seal(header, header_bytes, sig, statements_json):
-    pub = find_key(statements_json, header)
-    if not schnorr_verify(tagged("TSF/1 header", header_bytes), pub, sig):
+    key = find_key(statements_json, header)
+    if not schnorr_verify(tagged("TSF/1 header", header_bytes), bytes.fromhex(key["publicKey"]), sig):
         raise Refused("bad-signature", "the seal does not match these details under the issuer's key")
+    # SPEC 13.3: anyone may hold a leaked key, and offline there is no record to ask.
+    if key["status"] == "compromised":
+        raise Refused("key-compromised", "sealed with a key the issuer has reported as leaked")
+    issued = header["issuedAt"][:10]
+    if issued < key["validFrom"] or issued > key.get("retiredAt", "9999-12-31"):
+        raise Refused("key-dates", "issued outside the dates the issuer used this key")
 
 
 # --------------------------------------------------------------- rows
@@ -428,6 +441,10 @@ def main(argv):
         return 2
     fetched_from = argv[1] if argv[1].startswith("https://") else None
     result = verify(source, load_statements_json(argv[1]), rows, fetched_from)
+    if result == "key-compromised":
+        print("NOT VALID: key-compromised. The issuer has reported this key as leaked, so the seal alone proves\n"
+              "nothing. Check the statement on a verify page, which asks the issuer's record.")
+        return 1
     print("VALID: the details carry this issuer's seal" if result == "ok" else f"NOT VALID: {result}")
     return 0 if result == "ok" else 1
 
