@@ -299,6 +299,9 @@ server: the verify page's host does not learn which statements are checked.
   the verify page's address in text beside it.
 - The verify page is the issuer's choice: its own, or a shared one such as
   `https://tando.me/verify`. Any conforming page checks any issuer.
+- The printed address is a convenience, not part of what is checked. A
+  page the issuer chose can show anything, so a reviewer SHOULD open a
+  verify page they already trust and load the statement there.
 - The QR code SHOULD use error correction level M and SHOULD be printed at
   least 40 mm wide: a `tsf/1` link is typically 650 to 750 characters.
 
@@ -469,7 +472,8 @@ failure. The reviewer MAY skip this step.
 
 ### Step 5: Result
 
-A summary of what passed, worded no more strongly than what was checked.
+A summary of what passed, worded no more strongly than what was checked,
+and naming the issuer's domain ([section 12.2](#122-what-a-verify-page-shows-and-never-shows)).
 
 ### 12.1 Result codes
 
@@ -491,9 +495,20 @@ Verifiers SHOULD use these codes (the test vectors do):
 ### 12.2 What a verify page shows and never shows
 
 - MUST show the issuer's domain prominently, next to the issuer's `name`,
-  so look-alike domains are visible. SHOULD mark issuers on the known
-  issuers list ([issuers/known-issuers.json](issuers/known-issuers.json))
-  and say plainly when an issuer is not on it.
+  so look-alike domains are visible.
+- MUST name the issuer's domain in the result itself, for every issuer:
+  "Genuine statement from example.com". A result MUST NOT be a bare word
+  such as "Verified" or "Valid". The checks prove who sealed the statement.
+  They do not prove the issuer is a business worth believing, and the
+  result must not read as if they did.
+- SHOULD say whether the page knows the issuer, as a statement of its own,
+  apart from the result of the checks: "This page knows this issuer" or
+  "This page does not know this issuer". Knowing an issuer never changes
+  whether a check passed.
+- Which issuers a page knows is that page operator's own decision.
+  [issuers/known-issuers.json](issuers/known-issuers.json) is the list this
+  repository's maintainers keep. An operator MAY use it, add to it, or keep
+  a different list. No list decides who may issue.
 - MUST NOT show rows, counterparties or anything not in the header.
 - MUST insert every value as text, never as HTML.
 - MUST NOT claim more than what was checked. "Genuine" means seal and
@@ -576,7 +591,8 @@ verify pages check online.
 - [ ] Every negative test vector refused with its expected code
 - [ ] Checks run and shown in the [section 12](#12-verifying-a-statement) order
 - [ ] PDF hashed in the browser; bytes never uploaded
-- [ ] Issuer domain shown prominently; known-issuer mark from the list
+- [ ] Issuer domain shown prominently and named in the result; no bare "Verified"
+- [ ] Whether the page knows the issuer shown apart from the checks' result
 - [ ] "Not offered by this issuer" for issuers without the owner check
 - [ ] Values inserted as text; no rows shown; wording no stronger than the checks
 

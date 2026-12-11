@@ -1,8 +1,15 @@
 # Known issuers
 
 [known-issuers.json](known-issuers.json) lists issuers that issue `tsf/1`
-statements in production. Verify pages show a "known issuer" mark for
-them and say plainly when an issuer is not listed.
+statements in production. A verify page that uses this list says "This page
+knows this issuer" for them and "This page does not know this issuer" for
+the rest.
+
+This is the list this repository's maintainers keep. It is not a register
+of who may issue: anyone can issue `tsf/1` statements without being on it,
+and their statements pass the same checks. Whoever runs a verify page
+decides which issuers that page knows, and may use this list, add to it, or
+keep their own.
 
 Being listed means the maintainers have confirmed that the issuer:
 

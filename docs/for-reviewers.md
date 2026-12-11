@@ -9,9 +9,13 @@ The statement (PDF or printout), and a phone or computer with internet.
 
 ## The steps
 
-1. **Open the verify page.** Scan the QR code on the statement, or go to the
-   address printed beside it and open the PDF there. The file stays on your
-   device; the page reads it without uploading it.
+1. **Open a verify page you trust.** If your organisation has one, or you
+   have used one before, go there and open the PDF. The file stays on your
+   device; the page reads it without uploading it. The QR code and the
+   address printed on the statement are a shortcut chosen by whoever made
+   the statement, so before relying on a page reached that way, check its
+   web address is one you recognise. Any verify page can check any issuer's
+   statements.
 2. **Let the page check the document.** It checks three things, one at a time:
    - **Digital seal:** the details were sealed by the issuer named on the page
      and have not been changed since.
@@ -30,10 +34,14 @@ The statement (PDF or printout), and a phone or computer with internet.
 
 ## Read the issuer's name carefully
 
-The page shows the issuer's web address, for example `tando.me`. Make sure it
-is the company you expect, spelled exactly. The page marks issuers on the
-public list of known issuers; an issuer not on the list may still be genuine,
-but take more care.
+The result names the issuer by its web address, for example "Genuine
+statement from `tando.me`". That means the statement was sealed by whoever
+controls that address. It does not tell you the address belongs to a real
+company. Make sure it is the company you expect, spelled exactly.
+
+The page also says whether it knows the issuer. Each verify page keeps its
+own list. An issuer the page does not know may still be genuine, but take
+more care.
 
 ## What a statement proves, and what it doesn't
 
