@@ -55,3 +55,11 @@ more care.
 It proves the payments listed took place on the holder's account, as recorded
 by the issuer. It does **not** prove how much money the holder has now, their
 net worth, or their creditworthiness.
+
+It also does **not** prove whose account it is. The statement names an
+account by a fingerprint, not a person. A name printed on it is only as good
+as the issuer's own checks, and counts only if the "original file" check
+passed. The live owner check, with the person in front of you choosing the
+number, is what ties the account to them. If they approve somewhere you
+cannot see, or confirmed in advance, you know the owner stood behind the
+statement, not that the owner is the person you are dealing with.

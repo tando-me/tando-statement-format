@@ -137,6 +137,21 @@ that the person who handed it over is that person, because nobody watched.
 The response carries two dates and no text from the holder, so nothing
 personal can leak through it.
 
+### What the statement does not say: who the holder is
+
+A bank statement carries a name because the bank checked an identity
+document. Many bitcoin apps never ask who their customers are, and a format
+that required a name would either shut them out or invite them to print one
+they never checked. So the sealed details carry an account fingerprint and
+no name, and the spec says plainly that the checks do not show who the
+holder is.
+
+The owner check narrows the gap without closing it. It shows that someone
+in control of the account approved. It ties that account to a person only
+when the reviewer watches them do it. Whether issuers that do verify
+identity should be able to seal a name is an
+[open question](docs/future/holder-name.md).
+
 ### The issuer is a domain
 
 Reviewers already understand web addresses, and domains are what the web uses

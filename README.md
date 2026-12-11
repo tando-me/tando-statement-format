@@ -95,6 +95,9 @@ what to build in which order, and how to prove it is done.
 - Not proof of holdings, balance or net worth, and not a credit score. Like
   a bank statement, it records activity, and the reviewer judges what that
   activity says about the person.
+- Not proof of identity. A statement names an account, not a person. The
+  owner check shows the presenter controls that account when the reviewer
+  watches them approve.
 - Not a layout. Each issuer designs its own PDF, but you are free to copy
   our layout and modify it to meet your own needs. See the samples in
   [examples/tando-layout/](examples/tando-layout/) (invented data).
