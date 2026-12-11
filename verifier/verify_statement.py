@@ -201,15 +201,27 @@ def check_header(h):
 
 # --------------------------------------------------------------- keys
 
+MAX_STATEMENTS_JSON = 65536
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    # SPEC 3.2: the file is served without redirects. Returning None makes
+    # urllib raise on any 3xx, so another host can never supply the keys.
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def load_statements_json(source):
     """Returns the parsed file, or None when it cannot be read as JSON."""
     try:
         if re.match(r"^https://", source):
-            with urllib.request.urlopen(source, timeout=10) as r:
-                data = r.read(65536)
+            with urllib.request.build_opener(_NoRedirect).open(source, timeout=10) as r:
+                data = r.read(MAX_STATEMENTS_JSON + 1)
         else:
             with open(source, "rb") as f:
-                data = f.read(65536)
+                data = f.read(MAX_STATEMENTS_JSON + 1)
+        if len(data) > MAX_STATEMENTS_JSON:
+            return None
         return json.loads(data)
     except (OSError, ValueError, RecursionError):
         return None
@@ -303,10 +315,13 @@ def token_from_pdf(data):
 
 # ---------------------------------------------------------------- main
 
-def verify(token, statements_json, printed_rows=None):
-    """Returns "ok" or the refusal code."""
+def verify(token, statements_json, printed_rows=None, fetched_from=None):
+    """Returns "ok" or the refusal code. fetched_from is the URL the keys
+    came from, when they were fetched and not read from a local file."""
     try:
         header, header_bytes, sig = parse_token(token)
+        if fetched_from is not None and fetched_from != f"https://{header['issuer']}/.well-known/statements.json":
+            raise Refused("no-key", "the keys were not fetched from the issuer's own statements.json")
         check_seal(header, header_bytes, sig, statements_json)
         if printed_rows is not None:
             check_rows(header, printed_rows)
@@ -363,7 +378,8 @@ def main(argv):
     except (OSError, ValueError) as e:
         print(f"could not read the input: {e}")
         return 2
-    result = verify(source, load_statements_json(argv[1]), rows)
+    fetched_from = argv[1] if argv[1].startswith("https://") else None
+    result = verify(source, load_statements_json(argv[1]), rows, fetched_from)
     print("VALID: the details carry this issuer's seal" if result == "ok" else f"NOT VALID: {result}")
     return 0 if result == "ok" else 1
 

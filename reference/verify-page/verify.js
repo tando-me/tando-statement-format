@@ -8,7 +8,7 @@
   var C = window.TsfCrypto;
   var $ = function (id) { return document.getElementById(id); };
   var KNOWN_URL = "known-issuers.json";
-  var FETCH_MS = 10000, CHECK_MS = 900;
+  var FETCH_MS = 10000, CHECK_MS = 900, MAX_BYTES = 65536;
 
   // Local testing only (localhost): ?fixtures=<base path> reads an issuer's
   // files from <base><issuer>/.well-known/statements.json and <base><issuer>/status.json
@@ -102,16 +102,31 @@
 
   // ------------------------------------------------------------ issuer
 
+  // Stops reading at the limit, so an oversized answer is never held in memory.
+  function readCapped(r) {
+    if (!r.body || !r.body.getReader) return r.text().then(function (t) { if (t.length > MAX_BYTES) throw new Error("too large"); return t; });
+    var reader = r.body.getReader(), buf = new Uint8Array(0);
+    return (function pump() {
+      return reader.read().then(function (x) {
+        if (x.done) return new TextDecoder().decode(buf);
+        if (buf.length + x.value.length > MAX_BYTES) { reader.cancel(); throw new Error("too large"); }
+        buf = concat(buf, x.value);
+        return pump();
+      });
+    })();
+  }
+
+  // SPEC 3.2 and 10.3: an issuer's files and routes answer without redirects.
+  // redirect:"error" fails the fetch, so another host can never answer for the issuer.
   function fetchJson(url, opts) {
     var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, FETCH_MS);
-    opts = Object.assign({ cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: ctl.signal }, opts || {});
+    opts = Object.assign({ cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", signal: ctl.signal }, opts || {});
     return fetch(url, opts).then(function (r) {
-      return r.text().then(function (t) {
+      return readCapped(r).then(function (t) {
         clearTimeout(timer);
-        if (t.length > 65536) throw new Error("too large");
         var j = null; try { j = JSON.parse(t); } catch (e) { j = null; }
         return { status: r.status, ok: r.ok, json: j };
-      });
+      }, function (e) { clearTimeout(timer); throw e; });
     }, function (e) { clearTimeout(timer); throw e; });
   }
 

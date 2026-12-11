@@ -78,8 +78,7 @@ The issuer MUST publish a JSON file at:
     https://<issuer>/.well-known/statements.json
 
 served with `Content-Type: application/json`,
-`Access-Control-Allow-Origin: *`, no redirects to another host, and at most
-64 KB. Example: [examples/example.com/.well-known/statements.json](examples/example.com/.well-known/statements.json).
+`Access-Control-Allow-Origin: *`, without a redirect, and at most 64 KB. Example: [examples/example.com/.well-known/statements.json](examples/example.com/.well-known/statements.json).
 
 | Field | Required | Meaning |
 |---|---|---|
@@ -110,6 +109,9 @@ Rules:
 - An issuer SHOULD have exactly one `"current"` key.
 - Verifiers MUST accept seals from `"retired"` keys. Whether a statement is
   still valid is the status API's answer, not the key's status.
+- Verifiers MUST fetch the file from exactly that address, MUST NOT follow
+  a redirect, and MUST stop reading at 64 KB. A redirect would let another
+  host supply the issuer's keys.
 - Unknown fields MUST be ignored by verifiers, so issuers can add fields
   (for example a Nostr public key, see [section 16](#16-planned-and-open-chapters)).
 
@@ -377,8 +379,9 @@ or anything not already printed on the statement.
 ### 10.3 Transport
 
 All API routes MUST be HTTPS, MUST send `Access-Control-Allow-Origin: *`,
-MUST NOT use cookies or credentials, and SHOULD be rate-limited per client
-IP. They take no authentication: their caller is a stranger holding the
+MUST answer without a redirect, MUST NOT use cookies or credentials, and
+SHOULD be rate-limited per client IP. Verify pages MUST NOT follow a
+redirect from an API route. They take no authentication: their caller is a stranger holding the
 statement.
 
 ## 11. The owner check (optional)
@@ -640,8 +643,8 @@ verify pages check online.
 - Issuers MUST let a holder request statements only for their own account.
 - The status and owner-check routes MUST be rate-limited.
 - Verify pages MUST refuse tokens over 4,096 characters and
-  `statements.json` files over 64 KB, and MUST time out fetches (10
-  seconds is RECOMMENDED).
+  `statements.json` files over 64 KB, MUST NOT follow redirects from an
+  issuer, and MUST time out fetches (10 seconds is RECOMMENDED).
 
 ## 14. Versioning
 
@@ -658,7 +661,7 @@ verify pages check online.
 
 ### Issuer
 
-- [ ] `statements.json` served as in [3.2](#32-statementsjson), CORS open
+- [ ] `statements.json` served as in [3.2](#32-statementsjson), CORS open, no redirect
 - [ ] Signing key used only for statements; vetted BIP-340 library
 - [ ] Account fingerprint is stable, unique and not reversible ([7.1](#71-the-account-fingerprint))
 - [ ] Rows: completed payments only, ordered, no counterparty data in the leaf
@@ -677,6 +680,7 @@ verify pages check online.
 - [ ] Every negative test vector refused with its expected code
 - [ ] Checks run and shown in the [section 12](#12-verifying-a-statement) order
 - [ ] PDF hashed in the browser; bytes never uploaded
+- [ ] No redirect followed from an issuer; fetches capped at 64 KB and timed out
 - [ ] Issuer domain shown prominently and named in the result; no bare "Verified"
 - [ ] Whether the page knows the issuer shown apart from the checks' result
 - [ ] "Not offered by this issuer" for issuers without the live owner check
