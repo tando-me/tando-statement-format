@@ -27,7 +27,7 @@
   function refuse(code, text) { var e = new Error(text); e.code = code; return e; }
 
   function b64urlToBytes(s) {
-    if (!/^[A-Za-z0-9_-]+$/.test(s)) throw refuse("malformed", "not base64url");
+    if (!/^[A-Za-z0-9_-]+$/.test(s) || s.length % 4 === 1) throw refuse("malformed", "not base64url");
     s = s.replace(/-/g, "+").replace(/_/g, "/");
     while (s.length % 4) s += "=";
     var bin = atob(s), out = new Uint8Array(bin.length);

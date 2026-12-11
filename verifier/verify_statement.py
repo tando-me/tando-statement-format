@@ -133,6 +133,8 @@ def canonical(value):
 def b64url_decode(s):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", s):
         raise Refused("malformed", "token part is not base64url")
+    if len(s) % 4 == 1:
+        raise Refused("malformed", "token part is not a whole number of bytes")
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
@@ -159,13 +161,17 @@ def parse_token(token):
         raise Refused("malformed", "signature is not 64 bytes")
     try:
         header = json.loads(header_bytes.decode("ascii"), parse_float=float, parse_int=int)
-    except (UnicodeDecodeError, ValueError):
+    except (UnicodeDecodeError, ValueError, RecursionError):
         raise Refused("malformed", "header is not ASCII JSON")
     if not isinstance(header, dict):
         raise Refused("malformed", "header is not a JSON object")
     if header.get("format") != "tsf/1":
         raise Refused("unsupported-format", f"format {header.get('format')!r}")
-    if canonical(header).encode() != header_bytes:
+    try:
+        canonical_bytes = canonical(header).encode()
+    except RecursionError:
+        raise Refused("malformed", "header is nested too deeply")
+    if canonical_bytes != header_bytes:
         raise Refused("not-canonical", "header bytes are not the canonical form of the header")
     check_header(header)
     return header, header_bytes, sig
@@ -196,20 +202,28 @@ def check_header(h):
 # --------------------------------------------------------------- keys
 
 def load_statements_json(source):
-    if re.match(r"^https://", source):
-        with urllib.request.urlopen(source, timeout=10) as r:
-            data = r.read(65536)
-    else:
-        with open(source, "rb") as f:
-            data = f.read(65536)
-    return json.loads(data)
+    """Returns the parsed file, or None when it cannot be read as JSON."""
+    try:
+        if re.match(r"^https://", source):
+            with urllib.request.urlopen(source, timeout=10) as r:
+                data = r.read(65536)
+        else:
+            with open(source, "rb") as f:
+                data = f.read(65536)
+        return json.loads(data)
+    except (OSError, ValueError, RecursionError):
+        return None
 
 
 def find_key(statements_json, header):
+    if not isinstance(statements_json, dict) or not isinstance(statements_json.get("keys"), list):
+        raise Refused("no-key", "the issuer's statements.json could not be read")
     if statements_json.get("issuer") != header["issuer"]:
         raise Refused("no-key", "statements.json belongs to a different issuer")
-    for k in statements_json.get("keys", []):
-        if k.get("keyId") == header["keyId"] and HEX64.match(k.get("publicKey", "")):
+    for k in statements_json["keys"]:
+        if not isinstance(k, dict) or not isinstance(k.get("publicKey"), str):
+            continue
+        if k.get("keyId") == header["keyId"] and HEX64.match(k["publicKey"]):
             return bytes.fromhex(k["publicKey"])
     raise Refused("no-key", f"keyId {header['keyId']} is not published by {header['issuer']}")
 
@@ -252,7 +266,12 @@ def leaf_from_printed(p, offset):
 
 
 def check_rows(header, printed_rows):
-    leaves = [leaf_from_printed(p, header["utcOffset"]) for p in printed_rows]
+    if not isinstance(printed_rows, list):
+        raise Refused("invalid-field", "the rows are not a list")
+    try:
+        leaves = [leaf_from_printed(p, header["utcOffset"]) for p in printed_rows]
+    except (KeyError, ValueError, TypeError, AttributeError):
+        raise Refused("invalid-field", "a row is not written the way SPEC.md section 5.1 prints it")
     if len(leaves) != header["count"]:
         raise Refused("row-count", f"the page shows {len(leaves)} rows, the seal covers {header['count']}")
     level = [tagged("TSF/1 leaf", canonical(l).encode()) for l in leaves]
@@ -329,14 +348,21 @@ def main(argv):
         print(__doc__)
         return 2
     source = argv[0]
-    if source.lower().endswith(".pdf"):
-        with open(source, "rb") as f:
-            source, digest = token_from_pdf(f.read())
-        print(f"file sha256 {digest} (compare with the issuer's record on a verify page)")
     rows = None
-    if len(argv) == 3:
-        with open(argv[2], encoding="utf-8") as f:
-            rows = json.load(f)
+    try:
+        if source.lower().endswith(".pdf"):
+            with open(source, "rb") as f:
+                source, digest = token_from_pdf(f.read())
+            print(f"file sha256 {digest} (compare with the issuer's record on a verify page)")
+        if len(argv) == 3:
+            with open(argv[2], encoding="utf-8") as f:
+                rows = json.load(f)
+    except Refused as r:
+        print(f"NOT VALID: {r.code}")
+        return 1
+    except (OSError, ValueError) as e:
+        print(f"could not read the input: {e}")
+        return 2
     result = verify(source, load_statements_json(argv[1]), rows)
     print("VALID: the details carry this issuer's seal" if result == "ok" else f"NOT VALID: {result}")
     return 0 if result == "ok" else 1

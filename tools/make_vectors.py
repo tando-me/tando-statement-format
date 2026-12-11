@@ -243,6 +243,9 @@ def main():
         {"name": "two-parts-missing", "expect": "malformed",
          "about": "no signature part",
          "token": tsf.b64url(canonical.encode())},
+        {"name": "bad-base64-length", "expect": "malformed",
+         "about": "the signature part has a length no base64url text can have",
+         "token": tsf.b64url(canonical.encode()) + ".abcde"},
     ]
     edited_rows = [printed(r, META["utcOffset"]) for r in ROWS]
     edited_rows[3]["amount"] = "1,900,000.00"
