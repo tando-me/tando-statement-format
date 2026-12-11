@@ -38,7 +38,8 @@ Before writing code, find out (from the codebase or by asking):
 6. **Where the statement record lives** (SPEC 10.1) and how long it is kept.
 7. **Whether they can offer the owner check** (SPEC 11): do they have an app
    that can receive a push and hold a key? If not, set `ownerCheck: false`
-   and skip it.
+   and skip it. Ask separately about confirmation in advance (SPEC 11.4),
+   which needs an app the holder signs in to but no push.
 8. **Which verify page** their QR codes point to: their own copy of the
    reference page, or a shared one.
 
@@ -66,7 +67,10 @@ Before writing code, find out (from the codebase or by asking):
    record only.
 6. **The verify page.** Deploy a copy of `reference/verify-page/` or point
    QR codes at a shared page.
-7. **Owner check**, if offered.
+7. **Owner check**, if offered: the live check, confirmation in advance,
+   or both. For confirmation in advance, the status route adds
+   `ownerConfirmation` only while it stands, and never returns text the
+   holder typed.
 
 **Not part of `tsf/1`:** the chapters in `docs/future/` (the Bitcoin
 timestamp, the issuer web of trust, the reference issuer). Don't build them
