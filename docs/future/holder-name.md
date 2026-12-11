@@ -10,8 +10,8 @@ reviewer used to bank statements expects the document to say whose it is.
 The owner check ties the account to a person only when the reviewer watches
 them approve, and most statements are reviewed without the holder present.
 
-A name printed on the PDF is covered only by the original-file check, which
-is a warning when it fails, not a refusal.
+A name printed on the PDF is covered only by the original-file check, and a
+statement opened from its link alone never has that check.
 
 ## Direction
 

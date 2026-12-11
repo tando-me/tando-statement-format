@@ -19,9 +19,11 @@ recognises.
 
 ## Rules for changes
 
-- **The test vectors are the format.** A pull request that changes a byte
-  of `test-vectors/tsf1.json` is proposing a new format (`tsf/2`), and needs
-  an issue first explaining why it can't be done within `tsf/1`.
+- **The test vectors are the format.** A pull request that changes or
+  removes a value already in `test-vectors/tsf1.json` is proposing a new
+  format (`tsf/2`), and needs an issue first explaining why it can't be
+  done within `tsf/1`. Adding a case that pins a rule SPEC.md already
+  states is welcome: every MUST should have a vector that fails without it.
 - **Clarifications are welcome** in any 1.x release, as long as they change
   no bytes and no existing conforming implementation becomes non-conforming.
 - **Keep it checkable by non-experts.** Proposals that make the verify page
@@ -33,8 +35,9 @@ recognises.
 ## Process
 
 1. Open an issue describing the problem before writing a large change.
-2. Pull requests run `python3 -I verifier/verify_statement.py --vectors test-vectors/tsf1.json`
-   and `python3 -I tools/make_vectors.py` (which must leave the committed
+2. Pull requests run `python3 -I verifier/verify_statement.py --vectors test-vectors/tsf1.json`,
+   `node reference/verify-page/test/run-vectors.js`, and
+   `python3 -I tools/make_vectors.py` (which must leave the committed
    files unchanged).
 3. A maintainer reviews. Format changes need agreement from at least one
    issuer besides the proposer.

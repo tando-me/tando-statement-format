@@ -5,10 +5,12 @@
 (function () {
   "use strict";
 
-  var C = window.TsfCrypto;
+  var C = window.TsfCrypto, Core = window.TsfCore || {};
+  var parseToken = Core.parseToken, checkSeal = Core.checkSeal, concat = Core.concat, hex = Core.hex, HEX64 = Core.HEX64;
+  function advanceConfirmation(rec) { return Core.advanceConfirmation(rec, Date.now()); }
   var $ = function (id) { return document.getElementById(id); };
   var KNOWN_URL = "known-issuers.json";
-  var FETCH_MS = 10000, CHECK_MS = 900;
+  var FETCH_MS = 10000, CHECK_MS = 900, MAX_BYTES = 65536;
 
   // Local testing only (localhost): ?fixtures=<base path> reads an issuer's
   // files from <base><issuer>/.well-known/statements.json and <base><issuer>/status.json
@@ -20,98 +22,35 @@
     if (q.get("known")) KNOWN_URL = q.get("known");
   }
 
-  var state = { seq: 0, token: null, header: null, issuer: null, record: null, file: null, known: false };
-
-  // ------------------------------------------------------------ format
-
-  function refuse(code, text) { var e = new Error(text); e.code = code; return e; }
-
-  function b64urlToBytes(s) {
-    if (!/^[A-Za-z0-9_-]+$/.test(s)) throw refuse("malformed", "not base64url");
-    s = s.replace(/-/g, "+").replace(/_/g, "/");
-    while (s.length % 4) s += "=";
-    var bin = atob(s), out = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-    return out;
-  }
-  function hex(b) { var h = ""; for (var i = 0; i < b.length; i++) h += (b[i] < 16 ? "0" : "") + b[i].toString(16); return h; }
-  function unhex(h) { var o = new Uint8Array(h.length / 2); for (var i = 0; i < o.length; i++) o[i] = parseInt(h.substr(i * 2, 2), 16); return o; }
-  function ascii(s) { return new TextEncoder().encode(s); }
-  function concat(a, b) { var o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; }
-  function tagged(tag, data) { var t = C.sha256(ascii(tag)); return C.sha256(concat(concat(t, t), data)); }
-
-  // SPEC section 4: objects, printable-ASCII strings, integers 0..2^53-1. Nothing else.
-  function canonical(v) {
-    if (typeof v === "number") {
-      if (!Number.isSafeInteger(v) || v < 0) throw refuse("not-canonical", "number not allowed");
-      return String(v);
-    }
-    if (typeof v === "string") {
-      if (!/^[\x20-\x7e]*$/.test(v)) throw refuse("not-canonical", "non-ASCII string");
-      return JSON.stringify(v);
-    }
-    if (v && typeof v === "object" && !Array.isArray(v)) {
-      return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + canonical(v[k]); }).join(",") + "}";
-    }
-    throw refuse("not-canonical", "value not allowed");
-  }
-
-  var HEX64 = /^[0-9a-f]{64}$/, DAY = /^\d{4}-\d{2}-\d{2}$/, INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
-  var RULES = {
-    format: null,
-    issuer: /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/,
-    keyId: /^[A-Za-z0-9._-]{1,32}$/,
-    statementNo: /^[A-Z0-9-]{1,40}$/,
-    account: HEX64, periodStart: DAY, periodEnd: DAY,
-    utcOffset: /^[+-](0\d|1[0-4]):[0-5]\d$/,
-    issuedAt: INSTANT, count: "int", satsIn: "int", satsOut: "int", merkleRoot: HEX64
-  };
-  function validDay(s) { var d = new Date(s + "T00:00:00Z"); return !isNaN(d) && d.toISOString().slice(0, 10) === s; }
-
-  function parseToken(token) {
-    if (typeof token !== "string" || token.length > 4096) throw refuse("malformed", "too long");
-    var parts = token.split(".");
-    if (parts.length !== 2) throw refuse("malformed", "two parts expected");
-    var bytes = b64urlToBytes(parts[0]), sig = b64urlToBytes(parts[1]);
-    if (sig.length !== 64) throw refuse("malformed", "signature length");
-    var text = "";
-    for (var i = 0; i < bytes.length; i++) { if (bytes[i] > 0x7e) throw refuse("malformed", "not ASCII"); text += String.fromCharCode(bytes[i]); }
-    var h;
-    try { h = JSON.parse(text); } catch (e) { throw refuse("malformed", "not JSON"); }
-    if (!h || typeof h !== "object" || Array.isArray(h)) throw refuse("malformed", "not an object");
-    if (h.format !== "tsf/1") throw refuse("unsupported-format", String(h.format));
-    if (canonical(h) !== text) throw refuse("not-canonical", "bytes not canonical");
-    Object.keys(h).forEach(function (k) { if (!(k in RULES) && k !== "fiat") throw refuse("invalid-field", "unknown field " + k); });
-    Object.keys(RULES).forEach(function (k) {
-      var r = RULES[k];
-      if (!(k in h)) throw refuse("invalid-field", "missing " + k);
-      if (r === "int") { if (typeof h[k] !== "number") throw refuse("invalid-field", k); }
-      else if (r && !(typeof h[k] === "string" && r.test(h[k]))) throw refuse("invalid-field", k);
-    });
-    if (!validDay(h.periodStart) || !validDay(h.periodEnd) || h.periodStart > h.periodEnd) throw refuse("invalid-field", "period");
-    if ("fiat" in h) {
-      var cur = Object.keys(h.fiat);
-      if (!cur.length) throw refuse("invalid-field", "fiat");
-      cur.forEach(function (c) {
-        var t = h.fiat[c];
-        if (!/^[A-Z]{3}$/.test(c) || typeof t !== "object" || Object.keys(t).sort().join() !== "in,out") throw refuse("invalid-field", "fiat." + c);
-      });
-    }
-    return { header: h, bytes: bytes, sig: sig };
-  }
+  var state = { seq: 0, token: null, header: null, issuer: null, record: null, file: null, known: false, leakedKey: false, finished: false, owner: null, fileStopped: false };
 
   // ------------------------------------------------------------ issuer
 
+  // Stops reading at the limit, so an oversized answer is never held in memory.
+  function readCapped(r) {
+    if (!r.body || !r.body.getReader) return r.text().then(function (t) { if (t.length > MAX_BYTES) throw new Error("too large"); return t; });
+    var reader = r.body.getReader(), buf = new Uint8Array(0);
+    return (function pump() {
+      return reader.read().then(function (x) {
+        if (x.done) return new TextDecoder().decode(buf);
+        if (buf.length + x.value.length > MAX_BYTES) { reader.cancel(); throw new Error("too large"); }
+        buf = concat(buf, x.value);
+        return pump();
+      });
+    })();
+  }
+
+  // SPEC 3.2 and 10.3: an issuer's files and routes answer without redirects.
+  // redirect:"error" fails the fetch, so another host can never answer for the issuer.
   function fetchJson(url, opts) {
     var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, FETCH_MS);
-    opts = Object.assign({ cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: ctl.signal }, opts || {});
+    opts = Object.assign({ cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", signal: ctl.signal }, opts || {});
     return fetch(url, opts).then(function (r) {
-      return r.text().then(function (t) {
+      return readCapped(r).then(function (t) {
         clearTimeout(timer);
-        if (t.length > 65536) throw new Error("too large");
         var j = null; try { j = JSON.parse(t); } catch (e) { j = null; }
         return { status: r.status, ok: r.ok, json: j };
-      });
+      }, function (e) { clearTimeout(timer); throw e; });
     }, function (e) { clearTimeout(timer); throw e; });
   }
 
@@ -135,13 +74,6 @@
                                      function () { known = []; return known; });
   }
 
-  function checkSeal(parsed, issuer) {
-    var key = issuer.keys.filter(function (k) { return k && k.keyId === parsed.header.keyId && HEX64.test(k.publicKey || ""); })[0];
-    if (!key) return "no-key";
-    try { return C.schnorr.verify(parsed.sig, tagged("TSF/1 header", parsed.bytes), unhex(key.publicKey)) ? "ok" : "bad-signature"; }
-    catch (e) { return "bad-signature"; }
-  }
-
   function checkStatus(token, issuer) {
     var p = FIXTURES
       ? fetchJson(FIXTURES + state.header.issuer + "/status.json")
@@ -149,8 +81,11 @@
     return p.then(function (r) {
       if (r.status === 429) return { kind: "limited" };
       var j = r.json;
-      if (r.ok && j && (j.status === "issued" || j.status === "revoked" || j.status === "unknown")) return { kind: j.status, record: j };
-      return { kind: "offline" };
+      // SPEC 10.2: an "issued" answer carries the file's fingerprint. Without it
+      // the file check could be skipped by leaving it out, so the answer does not count.
+      if (r.ok && j && j.status === "issued") return HEX64.test(j.documentSha256 || "") ? { kind: "issued", record: j } : { kind: "unreadable" };
+      if (r.ok && j && (j.status === "revoked" || j.status === "unknown")) return { kind: j.status, record: j };
+      return { kind: r.ok ? "unreadable" : "offline" };
     }, function () { return { kind: "offline" }; });
   }
 
@@ -220,7 +155,8 @@
     ["r2", "card", "matchAsk", "mismatch", "ownerAdvance", "ownerOff", "ownerOn", "ownerWait", "ownerResult", "final", "finalKnown", "fileAgain", "err1"].forEach(function (id) { show(id, false); });
     show("ownerButtons", true);
     show("s3intro", true);
-    state.record = null; state.issuer = null;
+    state.record = null; state.issuer = null; state.leakedKey = false;
+    state.finished = false; state.owner = null; state.fileStopped = false;
   }
 
   var MESSAGES = {
@@ -247,18 +183,25 @@
       var issuer = both[0];
       state.issuer = issuer;
       var seal = checkSeal(parsed, issuer);
-      if (seal !== "ok") {
+      // SPEC 13.3: a leaked key's seal proves nothing alone, but the issuer's
+      // record still tells a statement it issued from a forgery. Go on to it.
+      state.leakedKey = seal === "key-compromised";
+      if (seal !== "ok" && !state.leakedKey) {
         stepState(2, "stopped");
         if (seal === "no-key") {
           mark("seal", "warn", "Sealed with a key " + parsed.header.issuer + " does not publish.");
           note("r2", "warn", "Cannot be checked.", "Do not rely on this statement until the issuer confirms it.");
+        } else if (seal === "key-dates") {
+          mark("seal", "bad", "The statement is dated outside the time " + parsed.header.issuer + " used this key.");
+          note("r2", "bad", "Not genuine.", "Do not rely on it.");
         } else {
           mark("seal", "bad", "The digital seal does not match the statement's details.");
           note("r2", "bad", "Not genuine.", "The details were changed after sealing, or the statement was not issued by " + parsed.header.issuer + ". Do not rely on it.");
         }
         return;
       }
-      mark("seal", "ok", "The details carry " + parsed.header.issuer + "'s digital seal and have not been changed.");
+      if (state.leakedKey) mark("seal", "warn", parsed.header.issuer + " has reported the key that sealed this statement as leaked. The seal no longer proves who made it, so the next check decides.");
+      else mark("seal", "ok", "The details carry " + parsed.header.issuer + "'s digital seal and have not been changed.");
       mark("record", "busy", "Asking " + parsed.header.issuer + "…");
       return pace(checkStatus(token, issuer)).then(function (s) {
         if (!current()) return;
@@ -269,17 +212,19 @@
             revoked: ["bad", "The issuer has withdrawn this statement.", "Withdrawn by the issuer" + (s.record && s.record.revokedAt ? " on " + s.record.revokedAt.slice(0, 10) : "") + ".", "Do not rely on it."],
             unknown: ["bad", "The issuer has no record of issuing this statement.", "Not issued by " + parsed.header.issuer + ".", "Do not rely on it."],
             limited: ["warn", "Not confirmed: too many checks from this connection.", "Try again shortly.", "Wait a few minutes and reload the page."],
+            unreadable: ["warn", "Not confirmed: the issuer's answer could not be read.", "Could not confirm with the issuer.", "Do not rely on the statement until this check passes."],
             offline: ["warn", "Not confirmed: the issuer could not be reached.", "Could not reach the issuer.", "Check your connection and reload. Do not rely on the statement until this check passes."]
           }[s.kind];
           mark("record", map[0], map[1]); note("r2", map[0], map[2], map[3]);
           return;
         }
-        mark("record", "ok", "The issuer issued this statement and has not withdrawn it.");
+        mark("record", "ok", state.leakedKey ? "The issuer's record holds this exact statement, and it has not been withdrawn."
+                                             : "The issuer issued this statement and has not withdrawn it.");
         renderCard(parsed.header, issuer);
         mark("file", "busy", "Comparing the file with the issuer's record…");
         return pace(Promise.resolve()).then(function () {
           if (!current()) return;
-          fileResult();
+          if (!fileResult()) { stopAtFile(); return; }
           stepState(2, "done"); stepState(3, "current");
           show("matchAsk", true);
         });
@@ -292,22 +237,32 @@
     });
   }
 
+  // False when the reviewer's file is not the file the issuer issued.
   function fileResult() {
     var f = state.file, rec = state.record;
     if (!f || f.token !== state.token) {
       mark("file", "", "Not checked: the statement was opened from its link, not the file.");
       show("fileAgain", true);
-      return;
+      return true;
     }
     show("fileAgain", false);
-    if (rec && HEX64.test(rec.documentSha256 || "")) {
-      var same = rec.documentSha256 === f.hash;
-      mark("file", same ? "ok" : "warn", same
-        ? "This is the exact file the issuer sent. It has not been changed."
-        : "This file is not identical to the one the issuer sent. It may have been edited or saved again. Compare the details carefully, and ask the account owner for the original file.");
-    } else {
-      mark("file", "", "The issuer's record has no file fingerprint to compare with.");
-    }
+    var same = rec.documentSha256 === f.hash;
+    mark("file", same ? "ok" : "warn", same
+      ? "This is the exact file the issuer sent. It has not been changed."
+      : "This is not the file the issuer sent.");
+    return same;
+  }
+
+  // SPEC 12, step 2: a file that differs never reaches a result. The sealed
+  // details are genuine, but they say nothing about what this file shows.
+  function stopAtFile() {
+    stopOwner();
+    state.fileStopped = true; state.finished = false;
+    stepState(2, "stopped");
+    [3, 4, 5].forEach(function (n) { stepState(n, "off"); });
+    ["card", "matchAsk", "mismatch", "ownerAdvance", "ownerOff", "ownerOn", "ownerWait", "ownerResult", "final", "finalKnown"].forEach(function (id) { show(id, false); });
+    show("s3intro", true);
+    note("r2", "warn", "This file cannot be relied on.", "It is not the file " + state.header.issuer + " issued. It may have been edited, or only saved again by a program that rewrote it: this page cannot tell which. Ask the account owner for the original file and open it here.");
   }
 
   function readPdf(file) {
@@ -321,21 +276,17 @@
         var m = /TSF1 ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/.exec(text);
         state.file = { hash: h, token: m ? m[1] : null };
         if (!m) { reset(); $("err1").textContent = "This PDF is not a Bitcoin Account Statement in a format this page can check."; show("err1", true); return; }
-        if (m[1] === state.token && state.record) { fileResult(); return; }
+        // The same statement, already checked up to here: check the file in
+        // place, so an owner check the reviewer has done is not lost.
+        if (m[1] === state.token && state.record && !state.fileStopped) {
+          if (!fileResult()) stopAtFile();
+          else if (state.finished) finish(state.owner);
+          return;
+        }
         if (history.replaceState) history.replaceState(null, "", "#" + m[1]);
         load(m[1], "pdf");
       });
     }).catch(function () { $("err1").textContent = "That file could not be read."; show("err1", true); });
-  }
-
-  // SPEC 11.4: two well-formed instants, standing now, for at most 30 days.
-  // Anything else is ignored, as if the issuer had sent none.
-  function advanceConfirmation(rec) {
-    var c = rec && rec.ownerConfirmation;
-    if (!c || typeof c !== "object" || !INSTANT.test(c.confirmedAt || "") || !INSTANT.test(c.expiresAt || "")) return null;
-    var from = Date.parse(c.confirmedAt), to = Date.parse(c.expiresAt), now = Date.now();
-    if (isNaN(from) || isNaN(to) || from > now || to <= now || to - from > 30 * 86400000) return null;
-    return { on: c.confirmedAt.slice(0, 10), until: c.expiresAt.slice(0, 10) };
   }
 
   // ------------------------------------------------------------ step 3
@@ -364,18 +315,28 @@
 
   function finish(owner) {
     stepState(4, "done"); stepState(5, "done");
+    state.finished = true; state.owner = owner;
     var fileOk = $("m-file").classList.contains("ok");
     var issuer = state.header.issuer;
-    var what = "It carries " + issuer + "'s digital seal" + (fileOk ? ", the file is unchanged," : "") + " and it matches what " + issuer + " recorded";
     // SPEC 12.2: the result names the domain and is never a bare "Verified".
-    // SPEC 12.2: "owner confirmed" is for the live check only; a confirmation
-    // in advance is always reported with its date.
+    // It says "statement" only when the file was checked: opened from the
+    // link alone, the page has seen the sealed details and no document.
+    // "Owner confirmed" is for the live check only; a confirmation in
+    // advance is always reported with its date.
     var adv = advanceConfirmation(state.record);
     var head = owner ? ", owner confirmed." : adv ? ", confirmed by the account owner on " + adv.on + "." : ".";
-    var tail = owner ? ". The person who approved the request on " + owner + " controls the account it belongs to."
-      : adv ? ". The account owner confirmed it in advance on " + adv.on + ". That the person who gave you the statement is the owner was not checked."
-      : ". The account owner was not confirmed.";
-    note("final", "ok", "Genuine statement from " + issuer + head, what + tail);
+    var parts = [
+      state.leakedKey
+        ? "These details match what " + issuer + " recorded. The key that sealed them has since leaked, so this result rests on " + issuer + "'s record and not on the seal."
+        : "These details carry " + issuer + "'s digital seal and match what " + issuer + " recorded.",
+      fileOk
+        ? "The file is the one " + issuer + " issued, unchanged."
+        : "The file was not checked. Open the PDF on this page to check that the document you were given is the one " + issuer + " issued.",
+      owner ? "The person who approved the request on " + owner + " controls the account it belongs to."
+        : adv ? "The account owner confirmed it in advance on " + adv.on + ". That the person who gave you the statement is the owner was not checked."
+        : "The account owner was not confirmed."
+    ];
+    note("final", "ok", (fileOk ? "Genuine statement from " : "Genuine details from ") + issuer + head, parts.join(" "));
     var k = $("finalKnown");
     k.className = "note " + (state.known ? "ok" : "warn");
     k.textContent = state.known
@@ -409,7 +370,7 @@
     $("ownerStart").disabled = true; show("ownerResult", false);
     startOwner().then(function (c) {
       $("matchNum").textContent = String(c.matchNumber);
-      $("ownerHint").textContent = c.notified ? "Ask them to open the request from " + state.issuer.name + " and choose this number."
+      $("ownerHint").textContent = c.notified ? "Ask them to open the request from " + state.issuer.name + " and type this number."
                                                : "The request could not be delivered. Ask them to open the " + state.issuer.name + " app, where it will appear.";
       show("ownerWait", true);
       var expires = Date.parse(c.expiresAt);
@@ -425,7 +386,7 @@
             show("ownerButtons", false);
             finish(when);
           } else if (s.status === "denied") { stopOwner(); show("ownerWait", false); ownerNote("warn", "The account owner declined the request."); }
-          else if (s.status === "wrong-number") { stopOwner(); show("ownerWait", false); ownerNote("warn", "A different number was chosen. Start the check again."); }
+          else if (s.status === "wrong-number") { stopOwner(); show("ownerWait", false); ownerNote("warn", "A different number was typed. Start the check again."); }
           else if (s.status === "expired" || left === 0) { stopOwner(); show("ownerWait", false); ownerNote("warn", "No approval within 60 seconds. Start the check again."); }
         });
       }, 2000);
@@ -443,7 +404,7 @@
   $("file").addEventListener("change", function (e) { readPdf(e.target.files[0]); e.target.value = ""; });
   $("chooseFile").addEventListener("click", function () { $("file").click(); });
 
-  if (!C || !C.schnorr) { $("err1").textContent = "The checker did not load. Reload the page."; show("err1", true); return; }
+  if (!C || !C.schnorr || !Core.parseToken) { $("err1").textContent = "The checker did not load. Reload the page."; show("err1", true); return; }
   reset();
   if (location.hash.length > 1) load(location.hash.slice(1), "link");
 })();

@@ -6,7 +6,8 @@ the bundled BIP-340 library in `vendor/`.
 
 ## Deploying
 
-1. Copy `index.html`, `verify.js` and `vendor/` to any static host.
+1. Copy `index.html`, `verify.js`, `core.js` and `vendor/` to any static
+   host.
 2. Copy [../../issuers/known-issuers.json](../../issuers/known-issuers.json)
    next to them as `known-issuers.json`, and keep it in step with this
    repository.
@@ -17,7 +18,7 @@ the bundled BIP-340 library in `vendor/`.
    `connect-src https:` is needed because the page fetches each issuer's
    `statements.json` and API, whichever issuer the statement names.
 4. If you cache scripts for a long time, version their URLs
-   (`verify.js?v=2`) and change the version on every update. Otherwise
+   (`verify.js?v=2`, `core.js?v=2`) and change the version on every update. Otherwise
    browsers can run old code against a new page.
 
 Add your own branding around the checks if you like, but keep the check
@@ -41,3 +42,14 @@ an owner check that approves after five seconds. The deployed page ignores
 these parameters.
 
 Try the `negative` tokens in the vectors too: each must be refused.
+
+## Testing
+
+`core.js` holds the checks that need no network: parsing the token, the
+header rules, the seal, and when a confirmation in advance stands. The
+vectors run against that same file:
+
+    node reference/verify-page/test/run-vectors.js
+
+If you change the page, keep this passing. `verify.js` holds the journey
+and the wording, and is checked by hand.

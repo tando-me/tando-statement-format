@@ -133,6 +133,8 @@ def canonical(value):
 def b64url_decode(s):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", s):
         raise Refused("malformed", "token part is not base64url")
+    if len(s) % 4 == 1:
+        raise Refused("malformed", "token part is not a whole number of bytes")
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
@@ -159,13 +161,17 @@ def parse_token(token):
         raise Refused("malformed", "signature is not 64 bytes")
     try:
         header = json.loads(header_bytes.decode("ascii"), parse_float=float, parse_int=int)
-    except (UnicodeDecodeError, ValueError):
+    except (UnicodeDecodeError, ValueError, RecursionError):
         raise Refused("malformed", "header is not ASCII JSON")
     if not isinstance(header, dict):
         raise Refused("malformed", "header is not a JSON object")
     if header.get("format") != "tsf/1":
         raise Refused("unsupported-format", f"format {header.get('format')!r}")
-    if canonical(header).encode() != header_bytes:
+    try:
+        canonical_bytes = canonical(header).encode()
+    except RecursionError:
+        raise Refused("malformed", "header is nested too deeply")
+    if canonical_bytes != header_bytes:
         raise Refused("not-canonical", "header bytes are not the canonical form of the header")
     check_header(header)
     return header, header_bytes, sig
@@ -191,44 +197,122 @@ def check_header(h):
         for cur, t in h["fiat"].items():
             if not re.fullmatch(r"[A-Z]{3}", cur) or not isinstance(t, dict) or set(t) != {"in", "out"}:
                 raise Refused("invalid-field", f"fiat.{cur} is not well formed")
+            if not (isinstance(t["in"], int) and isinstance(t["out"], int)):
+                raise Refused("invalid-field", f"fiat.{cur} totals must be integers")
 
 
 # --------------------------------------------------------------- keys
 
+MAX_STATEMENTS_JSON = 65536
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    # SPEC 3.2: the file is served without redirects. Returning None makes
+    # urllib raise on any 3xx, so another host can never supply the keys.
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def load_statements_json(source):
-    if re.match(r"^https://", source):
-        with urllib.request.urlopen(source, timeout=10) as r:
-            data = r.read(65536)
-    else:
-        with open(source, "rb") as f:
-            data = f.read(65536)
-    return json.loads(data)
+    """Returns the parsed file, or None when it cannot be read as JSON."""
+    try:
+        if re.match(r"^https://", source):
+            with urllib.request.build_opener(_NoRedirect).open(source, timeout=10) as r:
+                data = r.read(MAX_STATEMENTS_JSON + 1)
+        else:
+            with open(source, "rb") as f:
+                data = f.read(MAX_STATEMENTS_JSON + 1)
+        if len(data) > MAX_STATEMENTS_JSON:
+            return None
+        return json.loads(data)
+    except (OSError, ValueError, RecursionError):
+        return None
 
 
 def find_key(statements_json, header):
+    if not isinstance(statements_json, dict) or not isinstance(statements_json.get("keys"), list):
+        raise Refused("no-key", "the issuer's statements.json could not be read")
     if statements_json.get("issuer") != header["issuer"]:
         raise Refused("no-key", "statements.json belongs to a different issuer")
-    for k in statements_json.get("keys", []):
-        if k.get("keyId") == header["keyId"] and HEX64.match(k.get("publicKey", "")):
-            return bytes.fromhex(k["publicKey"])
+    for k in statements_json["keys"]:
+        if isinstance(k, dict) and k.get("keyId") == header["keyId"] and well_formed_key(k):
+            return k
     raise Refused("no-key", f"keyId {header['keyId']} is not published by {header['issuer']}")
 
 
+def well_formed_key(k):
+    def day(v):
+        return isinstance(v, str) and DAY.match(v) and valid_day(v)
+    return (isinstance(k.get("publicKey"), str) and HEX64.match(k["publicKey"])
+            and k.get("status") in ("current", "retired", "compromised")
+            and day(k.get("validFrom"))
+            and (day(k["retiredAt"]) if "retiredAt" in k else k["status"] == "current"))
+
+
 def check_seal(header, header_bytes, sig, statements_json):
-    pub = find_key(statements_json, header)
-    if not schnorr_verify(tagged("TSF/1 header", header_bytes), pub, sig):
+    key = find_key(statements_json, header)
+    if not schnorr_verify(tagged("TSF/1 header", header_bytes), bytes.fromhex(key["publicKey"]), sig):
         raise Refused("bad-signature", "the seal does not match these details under the issuer's key")
+    # SPEC 13.3: anyone may hold a leaked key, and offline there is no record to ask.
+    if key["status"] == "compromised":
+        raise Refused("key-compromised", "sealed with a key the issuer has reported as leaked")
+    issued = header["issuedAt"][:10]
+    if issued < key["validFrom"] or issued > key.get("retiredAt", "9999-12-31"):
+        raise Refused("key-dates", "issued outside the dates the issuer used this key")
 
 
 # --------------------------------------------------------------- rows
 
+# A printed row, as SPEC.md section 5.1 allows it to appear: column -> rule.
+# Required columns have no "?"; the four local-money columns come together.
+ROW_COLUMNS = {
+    "no": re.compile(r"^\d{1,9}$"),
+    "time": re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$"),
+    "direction": re.compile(r"^(Sent|Received)$"),
+    "btc": re.compile(r"^\d{1,8}\.\d{8}$"),
+    "type?": re.compile(r"^[\x20-\x7e]{1,40}$"),
+    "lightning?": HEX64,
+    "onchain?": re.compile(r"^[0-9a-f]{64}:(0|[1-9]\d{0,9})$"),
+    "rail?": re.compile(r"^[a-z0-9-]{1,40}$"),
+    "currency?": re.compile(r"^[A-Z]{3}$"),
+    "amount?": re.compile(r"^(\d{1,3}(,\d{3})*|\d+)(\.\d+)?$"),
+    "ref?": re.compile(r"^[\x20-\x7e]{1,64}$"),
+}
+FIAT_COLUMNS = {"rail", "currency", "amount", "ref"}
+
+
+def check_printed_row(p, position):
+    """Refuses a row that breaks a rule of SPEC.md section 5, whatever it hashes to."""
+    def bad(why):
+        return Refused("invalid-row", f"row {position}: {why}")
+    if not isinstance(p, dict):
+        raise bad("not an object")
+    known = {c.rstrip("?") for c in ROW_COLUMNS}
+    if set(p) - known:
+        raise bad("has a value tsf/1 does not define")
+    for column, rule in ROW_COLUMNS.items():
+        name = column.rstrip("?")
+        if name not in p:
+            if not column.endswith("?"):
+                raise bad(f"{name} is missing")
+        elif not (isinstance(p[name], str) and rule.match(p[name])):
+            raise bad(f"{name} is not well formed")
+    if int(p["no"]) != position:
+        raise bad("rows are numbered from 1 with no gaps")
+    if ("lightning" in p) == ("onchain" in p):
+        raise bad("needs a Lightning hash or an on-chain output, not both")
+    if FIAT_COLUMNS & set(p) and not FIAT_COLUMNS <= set(p):
+        raise bad("the local-money values come together or not at all")
+
+
 def leaf_from_printed(p, offset):
     sign = 1 if offset[0] == "+" else -1
     delta = datetime.timedelta(hours=int(offset[1:3]), minutes=int(offset[4:6])) * sign
-    local = datetime.datetime.strptime(p["time"], "%Y-%m-%d %H:%M:%S")
+    try:
+        local = datetime.datetime.strptime(p["time"], "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        raise Refused("invalid-row", f"row {p['no']}: not a real date and time")
     whole, _, frac = p["btc"].partition(".")
-    if len(frac) != 8:
-        raise Refused("invalid-field", f"row {p['no']}: BTC must show 8 decimals")
     leaf = {
         "i": int(p["no"]),
         "t": (local - delta).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -252,7 +336,13 @@ def leaf_from_printed(p, offset):
 
 
 def check_rows(header, printed_rows):
+    if not isinstance(printed_rows, list):
+        raise Refused("invalid-row", "the rows are not a list")
+    for position, p in enumerate(printed_rows, 1):
+        check_printed_row(p, position)
     leaves = [leaf_from_printed(p, header["utcOffset"]) for p in printed_rows]
+    if any(a["t"] > b["t"] for a, b in zip(leaves, leaves[1:])):
+        raise Refused("invalid-row", "rows are not in time order, oldest first")
     if len(leaves) != header["count"]:
         raise Refused("row-count", f"the page shows {len(leaves)} rows, the seal covers {header['count']}")
     level = [tagged("TSF/1 leaf", canonical(l).encode()) for l in leaves]
@@ -284,10 +374,13 @@ def token_from_pdf(data):
 
 # ---------------------------------------------------------------- main
 
-def verify(token, statements_json, printed_rows=None):
-    """Returns "ok" or the refusal code."""
+def verify(token, statements_json, printed_rows=None, fetched_from=None):
+    """Returns "ok" or the refusal code. fetched_from is the URL the keys
+    came from, when they were fetched and not read from a local file."""
     try:
         header, header_bytes, sig = parse_token(token)
+        if fetched_from is not None and fetched_from != f"https://{header['issuer']}/.well-known/statements.json":
+            raise Refused("no-key", "the keys were not fetched from the issuer's own statements.json")
         check_seal(header, header_bytes, sig, statements_json)
         if printed_rows is not None:
             check_rows(header, printed_rows)
@@ -307,6 +400,8 @@ def run_vectors(path):
              ("retired key", verify(v["retiredKeyToken"]["token"], keys), "ok"),
              ("edited row", verify(v["token"], keys, v["editedRows"]["printed"]), "root-mismatch")]
     cases += [(n["name"], verify(n["token"], keys), n["expect"]) for n in v["negative"]]
+    cases += [("rows: " + c["name"], verify(c.get("token", v["token"]), keys, c["printed"]), c["expect"])
+              for c in v["rowCases"]]
     header, header_bytes, _ = parse_token(v["token"])
     if header_bytes.decode() != v["canonicalHeader"]:
         cases.append(("canonical header", "differs", "same"))
@@ -329,15 +424,27 @@ def main(argv):
         print(__doc__)
         return 2
     source = argv[0]
-    if source.lower().endswith(".pdf"):
-        with open(source, "rb") as f:
-            source, digest = token_from_pdf(f.read())
-        print(f"file sha256 {digest} (compare with the issuer's record on a verify page)")
     rows = None
-    if len(argv) == 3:
-        with open(argv[2], encoding="utf-8") as f:
-            rows = json.load(f)
-    result = verify(source, load_statements_json(argv[1]), rows)
+    try:
+        if source.lower().endswith(".pdf"):
+            with open(source, "rb") as f:
+                source, digest = token_from_pdf(f.read())
+            print(f"file sha256 {digest} (compare with the issuer's record on a verify page)")
+        if len(argv) == 3:
+            with open(argv[2], encoding="utf-8") as f:
+                rows = json.load(f)
+    except Refused as r:
+        print(f"NOT VALID: {r.code}")
+        return 1
+    except (OSError, ValueError) as e:
+        print(f"could not read the input: {e}")
+        return 2
+    fetched_from = argv[1] if argv[1].startswith("https://") else None
+    result = verify(source, load_statements_json(argv[1]), rows, fetched_from)
+    if result == "key-compromised":
+        print("NOT VALID: key-compromised. The issuer has reported this key as leaked, so the seal alone proves\n"
+              "nothing. Check the statement on a verify page, which asks the issuer's record.")
+        return 1
     print("VALID: the details carry this issuer's seal" if result == "ok" else f"NOT VALID: {result}")
     return 0 if result == "ok" else 1
 

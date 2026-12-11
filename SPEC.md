@@ -78,8 +78,7 @@ The issuer MUST publish a JSON file at:
     https://<issuer>/.well-known/statements.json
 
 served with `Content-Type: application/json`,
-`Access-Control-Allow-Origin: *`, no redirects to another host, and at most
-64 KB. Example: [examples/example.com/.well-known/statements.json](examples/example.com/.well-known/statements.json).
+`Access-Control-Allow-Origin: *`, without a redirect, and at most 64 KB. Example: [examples/example.com/.well-known/statements.json](examples/example.com/.well-known/statements.json).
 
 | Field | Required | Meaning |
 |---|---|---|
@@ -98,9 +97,9 @@ Each entry in `keys`:
 |---|---|---|
 | `keyId` | yes | Matches the header's `keyId`. `[A-Za-z0-9._-]{1,32}`. Never reused for a different key. |
 | `publicKey` | yes | 32-byte x-only secp256k1 public key, 64 lowercase hex characters (BIP-340). |
-| `status` | yes | `"current"` (signs new statements) or `"retired"` (no longer signs). |
-| `validFrom` | yes | Date the key started signing, `YYYY-MM-DD`. |
-| `retiredAt` | no | Date the key stopped signing. |
+| `status` | yes | `"current"` (signs new statements), `"retired"` (no longer signs) or `"compromised"` (leaked, see [section 13.3](#133-key-compromise)). |
+| `validFrom` | yes | The first day the key sealed statements, as a UTC date, `YYYY-MM-DD`. |
+| `retiredAt` | unless `"current"` | The last day the key sealed statements, as a UTC date. |
 
 Rules:
 
@@ -110,6 +109,20 @@ Rules:
 - An issuer SHOULD have exactly one `"current"` key.
 - Verifiers MUST accept seals from `"retired"` keys. Whether a statement is
   still valid is the status API's answer, not the key's status.
+- Verifiers MUST refuse a statement whose `issuedAt`, as a UTC date, is
+  before the key's `validFrom` or after its `retiredAt` (result
+  `key-dates`). Both days are included. `issuedAt` is written by whoever
+  holds the key, so this does not stop a thief dating a forgery inside the
+  key's dates. It does stop a retired key sealing anything dated after it
+  was retired.
+- A seal from a `"compromised"` key proves nothing by itself (result
+  `key-compromised`). A verify page goes on to the issuer's record and
+  relies on that alone. A verifier that cannot ask the issuer MUST refuse.
+- A key entry with an unknown `status`, or without the dates its status
+  needs, is treated as not published (`no-key`).
+- Verifiers MUST fetch the file from exactly that address, MUST NOT follow
+  a redirect, and MUST stop reading at 64 KB. A redirect would let another
+  host supply the issuer's keys.
 - Unknown fields MUST be ignored by verifiers, so issuers can add fields
   (for example a Nostr public key, see [section 16](#16-planned-and-open-chapters)).
 
@@ -157,7 +170,7 @@ Each payment on the statement is one row. A row is a canonical JSON object:
 | `dir` | yes | `"out"` (paid from the account) or `"in"` (received into it). |
 | `sats` | yes | The bitcoin amount in whole satoshis. Millisatoshi amounts are truncated to whole satoshis. |
 | `ln` | one of `ln`, `tx` | Lightning: the payment hash, 64 lowercase hex characters. |
-| `tx` | one of `ln`, `tx` | On-chain: `<txid>:<vout>`, the txid as 64 lowercase hex characters in the usual (block explorer) byte order and the output index in decimal. |
+| `tx` | one of `ln`, `tx` | On-chain: `<txid>:<vout>`, the txid as 64 lowercase hex characters in the usual (block explorer) byte order and the output index in decimal with no leading zeros. |
 | `type` | no | The issuer's own label for the payment, exactly as printed, for example `"Send Money"`. Printable ASCII, 1 to 40 characters. |
 | `fiat` | no | The local-money leg of the payment, if there is one (below). |
 
@@ -240,7 +253,7 @@ with exactly these keys and no others.
 | `count` | Number of rows | integer |
 | `satsIn` | Sum of `sats` over `"in"` rows | integer |
 | `satsOut` | Sum of `sats` over `"out"` rows | integer |
-| `fiat` | Per currency, the sums of `amountMinor` over rows with that currency: `{"KES":{"in":960000,"out":2468700}}` | present only if some row has `fiat`; both `in` and `out` always present |
+| `fiat` | Per currency, the sums of `amountMinor` over rows with that currency: `{"KES":{"in":960000,"out":2468700}}` | present only if some row has `fiat`; both `in` and `out` always present, both integers |
 | `merkleRoot` | [Section 6](#6-transaction-set-root) | 64 lowercase hex |
 
 A period that runs through the day of issue covers payments completed up to
@@ -259,7 +272,18 @@ The issuer MUST derive it so that it is:
 How:
 
 - If the account is identified by a high-entropy public key (as in Tando,
-  where it is the app's 32-byte key), use `SHA-256(key bytes)`.
+  where it is the app's 32-byte key), use `SHA-256(key bytes)`. This is
+  safe only while both of these hold:
+  - the key never changes for the life of the account. A new key would be
+    a new fingerprint, and the account's statements would stop matching
+    each other;
+  - the key is known only to the holder's app and the issuer. A public key
+    is not a secret. Anyone who learns it can hash it and recognise every
+    statement on that account.
+
+  An issuer whose accounts can move to a new key, or whose account keys are
+  visible to anyone else (a key also used as a Nostr identity, a Lightning
+  node key), MUST use the next rule instead.
 - Otherwise (phone number, email, username, numeric id) use
   `HMAC-SHA-256(issuer_secret, account_id)` with a secret of at least 32
   random bytes that is kept for the life of the issuer, or store a random
@@ -344,6 +368,20 @@ may be checked:
 - its status: `issued` or `revoked`, with the revocation time and reason,
 - whatever private link back to the account and rows the issuer needs.
 
+A statement with no record reads as "not issued by this issuer", which is
+what a reviewer is shown for a forgery. So losing records harms the holders
+whose statements they were:
+
+- The record MUST be stored durably before the PDF is released, and kept at
+  least as safely as the issuer's payment data.
+- Backups MUST cover the records. Before restoring from a backup, the
+  issuer finds out which statements were issued after it was taken: once
+  restored, those statements are genuine and will be refused.
+- An issuer that has lost records MUST tell the affected holders and issue
+  their statements again. It SHOULD NOT rebuild a record from a file a
+  holder sends back: a record made that way vouches for whatever the file
+  says.
+
 A record's content never changes after issue. Revocation changes only the
 status. Revocation is an issuer action for incidents (a statement issued
 from wrong data, a key compromise), never a holder action, and it is never
@@ -364,6 +402,10 @@ returns `"unknown"`.
 | `{"status":"revoked","documentSha256":"<64 hex>","revokedAt":"<UTC instant>"}` | Issued, then withdrawn. |
 | `{"status":"unknown"}` | No record of this token. |
 
+A verify page MUST treat an `"issued"` response without a well-formed
+`documentSha256` as no answer: otherwise leaving it out would skip the file
+check.
+
 An `"issued"` response MAY also carry `ownerConfirmation`
 ([section 11.4](#114-confirmation-in-advance)). Verify pages MUST ignore
 response fields they do not know.
@@ -377,8 +419,9 @@ or anything not already printed on the statement.
 ### 10.3 Transport
 
 All API routes MUST be HTTPS, MUST send `Access-Control-Allow-Origin: *`,
-MUST NOT use cookies or credentials, and SHOULD be rate-limited per client
-IP. They take no authentication: their caller is a stranger holding the
+MUST answer without a redirect, MUST NOT use cookies or credentials, and
+SHOULD be rate-limited per client IP. Verify pages MUST NOT follow a
+redirect from an API route. They take no authentication: their caller is a stranger holding the
 statement.
 
 ## 11. The owner check (optional)
@@ -402,8 +445,11 @@ status would be `"issued"`.
 The issuer creates a challenge that expires 60 seconds later, picks a
 random two-digit `matchNumber` (10 to 99), and asks the account holder to
 approve, through a channel only the holder controls. The holder is shown the
-statement number, the time, and three numbers: `matchNumber` and two
-different decoys.
+statement number and the time, and types the two digits the reviewer's
+screen shows. The issuer MUST NOT show `matchNumber` to the holder, or
+offer numbers to pick from: a holder who taps without reading would then
+approve a request they never started one time in three. Typed, a blind
+guess is right one time in ninety.
 
 Response (HTTP 200):
 
@@ -420,8 +466,8 @@ when approved.
 | Status | Meaning |
 |---|---|
 | `pending` | Waiting for the holder. |
-| `approved` | The holder approved and chose `matchNumber`. |
-| `wrong-number` | The holder chose a decoy. The check failed; a new one must be started. |
+| `approved` | The holder approved and typed `matchNumber`. |
+| `wrong-number` | The holder typed a different number. The check failed; a new one must be started. |
 | `denied` | The holder refused. |
 | `expired` | 60 seconds passed. |
 
@@ -430,8 +476,9 @@ Pages poll every 2 seconds and stop at any status other than `pending`.
 ### 11.3 Requirements on the issuer
 
 - The approval MUST be bound to the account the statement belongs to,
-  re-resolved at the time of the check (the holder may have moved to a new
-  device or key).
+  re-resolved at the time of the check. Where an issuer's accounts can
+  move to a new device or key, the approval follows the account, not the
+  device or key that was in use when the statement was issued.
 - An answer counts once, only while pending and unexpired, and only from
   the holder's account. A wrong number fails the challenge.
 - The issuer MUST NOT describe an approval as proof of who the presenter
@@ -443,12 +490,18 @@ Pages poll every 2 seconds and stop at any status other than `pending`.
   is weak (SIM swaps, shared inboxes). An issuer that uses it MUST NOT
   describe the result to its own customers or reviewers more strongly than
   "approved by a code sent to the account's phone".
-- Abuse limits: at most 3 challenges per statement per 10 minutes and 10
-  per client IP per hour are RECOMMENDED.
+- Anyone holding a statement can start a check, and each one reaches the
+  holder's phone. So the issuer MUST limit them: at most 3 challenges per
+  statement per 10 minutes, and never more than one pending per statement
+  (a new challenge cancels the one before it). At most 10 per client IP
+  per hour is RECOMMENDED.
+- The issuer SHOULD let the holder turn requests off for a statement.
+  While they are off, `POST {api}/owner-check` answers HTTP 403 and
+  nothing is sent to the holder.
 
 How Tando does it (one good approach, not required): the app holds a
 BIP-340 key per install; the server sends a generic push; the app opens a
-screen reachable only from that push; the holder unlocks, picks a number,
+screen reachable only from that push; the holder unlocks, types the number,
 and the app sends the answer signed with its key (NIP-98).
 
 ### 11.4 Confirmation in advance
@@ -514,9 +567,16 @@ Parse the token ([section 9.1](#91-the-token)), check canonical form
    check its `issuer` equals the header's, find `keyId`, verify the seal.
 2. **Issuer's record.** `POST {api}/status`. Only `"issued"` passes.
 3. **Original file.** If the reviewer opened a PDF, compare its SHA-256 with
-   `documentSha256`. A mismatch is a warning, not proof of forgery: the file
-   may have been re-saved. The reviewer is told to compare details carefully
-   and to ask the holder for the original file.
+   `documentSha256`. If they differ, the page stops here (result
+   `file-mismatch`) and MUST NOT go on to a result. The file may have been
+   edited, or only saved again by a program that rewrote it. The page
+   cannot tell which, says so, and asks for the original file. The sealed
+   details are still genuine, but they say nothing about what a different
+   file shows: someone can change the rows and leave every sealed total as
+   it was.
+
+   If the reviewer opened only the link, there is no file to compare. The
+   page goes on, and its result says the file was not checked.
 
 ### Step 3: Details match
 
@@ -539,7 +599,7 @@ this step.
 ### Step 5: Result
 
 A summary of what passed, worded no more strongly than what was checked,
-and naming the issuer's domain ([section 12.2](#122-what-a-verify-page-shows-and-never-shows)).
+saying whether the file was checked, and naming the issuer's domain ([section 12.2](#122-what-a-verify-page-shows-and-never-shows)).
 
 ### 12.1 Result codes
 
@@ -553,9 +613,13 @@ Verifiers SHOULD use these codes (the test vectors do):
 | `not-canonical` | Header bytes not canonical | Not genuine |
 | `invalid-field` | A header value breaks its rule | Not genuine |
 | `no-key` | Issuer does not publish this key | Cannot be checked; do not rely on it |
+| `key-dates` | Issued outside the dates the issuer used this key | Not genuine |
+| `key-compromised` | Sealed with a key the issuer has reported as leaked | On a verify page: the seal no longer counts, the issuer's record decides. Offline: cannot be checked here |
 | `bad-signature` | Seal does not match | Not genuine |
 | `unknown` | Issuer has no record | Not issued by this issuer |
 | `revoked` | Issuer withdrew it | Withdrawn on <date> |
+| `file-mismatch` | The file opened is not the file the issuer issued | This file cannot be relied on; ask for the original |
+| `invalid-row` | A printed row breaks a rule of [section 5](#5-rows) (offline tools) | Not genuine |
 | `row-count` / `root-mismatch` / `totals-mismatch` | Printed rows do not match the seal (offline tools) | Not genuine |
 
 ### 12.2 What a verify page shows and never shows
@@ -578,7 +642,10 @@ Verifiers SHOULD use these codes (the test vectors do):
 - MUST NOT show rows, counterparties or anything not in the header.
 - MUST insert every value as text, never as HTML.
 - MUST NOT claim more than what was checked. "Genuine" means seal and
-  record passed. "Unchanged" additionally needs the file check. "Owner
+  record passed. "Genuine statement" and "unchanged" additionally need the
+  file check: without it the result is "Genuine details from example.com"
+  and says the file was not checked. A file that differs from the issuer's
+  record never gets a result. "Owner
   confirmed" needs an approved live owner check. A confirmation in advance
   is always reported with its date ("confirmed by the account owner on
   2026-12-01"), never as "owner confirmed".
@@ -628,27 +695,42 @@ A reference page is in [reference/verify-page/](reference/verify-page/).
 
 ### 13.3 Key compromise
 
-If a signing key leaks: publish a new key as `"current"`, mark the old one
-`"retired"`, and revoke every record sealed by the leaked key. The status
-API protects online checks immediately, because forged tokens have no
-record. Offline checks with the leaked key cannot tell forgeries from real
-statements; that is the limit of any signature scheme, and the reason
-verify pages check online.
+If a signing key leaks, the issuer:
+
+1. Publishes a new key as `"current"` and marks the leaked one
+   `"compromised"`, at once. `"retired"` is for routine rotation only: it
+   tells verifiers the key's seals are still good.
+2. Leaves the records of genuine statements as they are. A forged token has
+   no record, so the status API answers `"unknown"` for it, and every
+   statement the issuer really issued still checks online. Revoking them
+   all would punish holders and stop no forgery.
+3. Reviews the records created since the key could have leaked, and revokes
+   any it cannot account for. Whoever took the key may also have reached
+   the system that issues statements.
+
+From then on a seal from that key proves nothing by itself. A verify page
+says so and relies on the issuer's record. A tool that cannot ask the
+issuer refuses the statement, because it cannot tell a forgery from a real
+one. A tool working from a copy of `statements.json` saved before the leak
+cannot know at all. That is the limit of any signature scheme, and the
+reason verify pages check online.
 
 ### 13.4 Other requirements
 
 - Issuers MUST let a holder request statements only for their own account.
 - The status and owner-check routes MUST be rate-limited.
 - Verify pages MUST refuse tokens over 4,096 characters and
-  `statements.json` files over 64 KB, and MUST time out fetches (10
-  seconds is RECOMMENDED).
+  `statements.json` files over 64 KB, MUST NOT follow redirects from an
+  issuer, and MUST time out fetches (10 seconds is RECOMMENDED).
 
 ## 14. Versioning
 
 - `tsf/1` is frozen once version 1.0.0 of this repository is tagged. The
   test vectors are its definition: any change that alters a byte of
   `test-vectors/tsf1.json` is a new format (`tsf/2`), never an edit.
-- Clarifications that change no bytes are allowed in 1.x releases.
+- Clarifications that change no bytes are allowed in 1.x releases. Adding
+  a vector that pins a rule this document already states is a
+  clarification. Changing or removing a value already in the file is not.
 - A verify page MUST refuse formats it does not know
   (`unsupported-format`) rather than guess.
 - An issuer moving to a new format keeps answering status queries for
@@ -658,16 +740,17 @@ verify pages check online.
 
 ### Issuer
 
-- [ ] `statements.json` served as in [3.2](#32-statementsjson), CORS open
+- [ ] `statements.json` served as in [3.2](#32-statementsjson), CORS open, no redirect
 - [ ] Signing key used only for statements; vetted BIP-340 library
-- [ ] Account fingerprint is stable, unique and not reversible ([7.1](#71-the-account-fingerprint))
+- [ ] Every key published with its status and dates; a leaked key marked `"compromised"`, never `"retired"`
+- [ ] Account fingerprint is stable, unique and not reversible ([7.1](#71-the-account-fingerprint)); a hash of a key only if that key never changes and nobody else sees it
 - [ ] Rows: completed payments only, ordered, no counterparty data in the leaf
 - [ ] Every row value printed exactly or through a [5.1](#51-what-the-page-must-show) transform
 - [ ] Root, header and seal reproduce `test-vectors/tsf1.json` byte for byte
 - [ ] Token in a QR code and in `/Keywords`, uncompressed info dictionary
-- [ ] Record (with `documentSha256`) stored before the PDF is released
+- [ ] Record (with `documentSha256`) stored durably before the PDF is released, and covered by backups
 - [ ] `POST {api}/status` answers from the record, never from the seal alone
-- [ ] Live owner check either absent (`false`) or exactly as [section 11](#11-the-owner-check-optional)
+- [ ] Live owner check either absent (`false`) or exactly as [section 11](#11-the-owner-check-optional): the holder types the number, and challenges are limited per statement
 - [ ] Confirmation in advance either absent or as [11.4](#114-confirmation-in-advance): holder-only, at most 30 days, withdrawable
 - [ ] Holders can request only their own statements; rate limits in place
 - [ ] The statement says it records activity, not holdings
@@ -675,8 +758,12 @@ verify pages check online.
 ### Verify page
 
 - [ ] Every negative test vector refused with its expected code
+- [ ] A seal from a `"compromised"` key never counted; the issuer's record decides
+- [ ] Every `ownerConfirmationCases` vector shown or ignored as expected
 - [ ] Checks run and shown in the [section 12](#12-verifying-a-statement) order
 - [ ] PDF hashed in the browser; bytes never uploaded
+- [ ] A file that differs from the issuer's record never reaches a result; a result from the link alone says the file was not checked
+- [ ] No redirect followed from an issuer; fetches capped at 64 KB and timed out
 - [ ] Issuer domain shown prominently and named in the result; no bare "Verified"
 - [ ] Whether the page knows the issuer shown apart from the checks' result
 - [ ] "Not offered by this issuer" for issuers without the live owner check

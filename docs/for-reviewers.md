@@ -22,8 +22,11 @@ The statement (PDF or printout), and a phone or computer with internet.
    - **Issuer's record:** the issuer confirms it issued this statement and has
      not withdrawn it.
    - **Original file** (if you opened the PDF): this is the exact file the
-     issuer sent. If it isn't, the file may have been re-saved; compare the
-     details carefully and ask for the original.
+     issuer sent. If it isn't, the page stops. The file may have been
+     edited, or only saved again by a program that changed it, and the page
+     cannot tell which. Ask for the original file. Open the PDF whenever you
+     have it: from the QR code alone, the page can check the statement's
+     details but not the document in front of you.
 3. **Compare the details.** The page shows the statement's sealed summary.
    Check it matches the document in front of you: issuer, statement number,
    period, number of payments and totals. If anything differs, do not rely on
@@ -31,7 +34,7 @@ The statement (PDF or printout), and a phone or computer with internet.
 4. **Confirm the account owner** (if the issuer offers it). There are two
    ways, and the page shows which apply:
    - **Live check.** With the person who gave you the statement present,
-     start the check. They receive a request on their phone and choose the
+     start the check. They receive a request on their phone and type the
      number your screen shows. Watch them do it: that is what ties the
      account to the person in front of you.
    - **Confirmed in advance.** The page may say "The account owner confirmed
@@ -59,7 +62,7 @@ net worth, or their creditworthiness.
 It also does **not** prove whose account it is. The statement names an
 account by a fingerprint, not a person. A name printed on it is only as good
 as the issuer's own checks, and counts only if the "original file" check
-passed. The live owner check, with the person in front of you choosing the
+passed. The live owner check, with the person in front of you typing the
 number, is what ties the account to them. If they approve somewhere you
 cannot see, or confirmed in advance, you know the owner stood behind the
 statement, not that the owner is the person you are dealing with.

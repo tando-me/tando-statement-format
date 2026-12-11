@@ -65,9 +65,18 @@ PDF. The verify page hashes the reviewer's copy in the browser and compares.
 The issuer holds no documents to leak, purge or hand over, and the reviewer's
 file never leaves their computer.
 
-A mismatch is a warning, not a verdict: someone may have saved the file again
-through another program. The page says so and points the reviewer to the
-details check.
+A file that does not match stops the check. The page cannot tell an edited
+file from one that was only saved again through another program, and it
+says so. But it cannot let the file through either. The sealed details hold
+totals and a root, not the rows, and the page never sees the rows. Someone
+who changes payments on the page and keeps the totals would pass every
+other check, and the reviewer comparing details by eye would find nothing
+wrong. The file's fingerprint is the only check that covers what the
+document shows, so it has to be one that can fail. The cost is that a
+holder whose copy was re-saved must send the original again.
+
+A reviewer who opens only the link, with no file, still gets a result, but
+it is about the sealed details and says the file was not checked.
 
 ### Rows hold only what is printed
 
@@ -119,9 +128,15 @@ are banned because every phone number in a country can be hashed in minutes.
 Every other check is about the document. The owner check is about the person
 presenting it: a genuine statement handed over by someone who isn't the
 holder is still misuse. The issuer pushes a request to the holder's app; the
-holder approves by choosing the number the reviewer can see on the verify
+holder approves by typing the number the reviewer can see on the verify
 page. Number matching stops someone approving a request they didn't start,
-and a 60-second expiry stops stale approvals.
+and a 60-second expiry stops stale approvals. The number is typed, not
+picked from a few choices: a holder who taps a choice without reading is
+right one time in three, and a holder who types without reading is right
+one time in ninety.
+
+Anyone holding a statement can start a check, so each statement has a hard
+limit on how many reach the holder, and the holder can turn them off.
 
 It is optional in the standard because it depends on each issuer's account
 system, and small issuers should be able to adopt the format before they can

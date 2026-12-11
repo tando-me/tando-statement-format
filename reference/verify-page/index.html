@@ -129,7 +129,7 @@
       <div class="row"><button class="primary" id="ownerContinue">Continue</button></div>
     </div>
     <div id="ownerOn" hidden>
-      <p>With the person who gave you the statement present, start the check. They will get a request from the issuer's app and must choose the number shown here. Watch them choose it: the check cannot tell where the owner is.</p>
+      <p>With the person who gave you the statement present, start the check. They will get a request from the issuer's app and must type the number shown here. Watch them type it: the check cannot tell where the owner is.</p>
       <div class="row" id="ownerButtons"><button class="primary" id="ownerStart">Start the owner check</button><button id="ownerSkip">Skip</button></div>
       <div id="ownerWait" hidden>
         <div class="bignum" id="matchNum"></div>
@@ -149,6 +149,7 @@
   <p class="muted">The checks follow the open <a href="https://github.com/tando-me/tando-statement-format">Tando Statement Format</a>. A statement records payments. It does not prove holdings, net worth or creditworthiness.</p>
 </main>
 <script src="vendor/noble-bip340.js"></script>
+<script src="core.js"></script>
 <script src="verify.js"></script>
 </body>
 </html>

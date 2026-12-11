@@ -28,14 +28,20 @@ Before writing code, find out (from the codebase or by asking):
    long-term, on HTTPS.
 2. **How accounts are identified.** A high-entropy public key? Or a phone
    number, email or numeric id? This decides how the account fingerprint is
-   derived (SPEC 7.1). Never a plain hash of a phone number.
+   derived (SPEC 7.1). Never a plain hash of a phone number. If it is a
+   key, ask two more things: can an account ever move to a new key, and
+   does anyone but the app and the server ever see the key? A yes to
+   either means the keyed-hash rule, not a hash of the key.
 3. **What a row is in their data.** Where completed payments live; whether
    they have Lightning payment hashes and preimages, on-chain txids, and a
    local-money leg (which rail, which reference).
 4. **Their time zone offset** for printed times (SPEC 7, `utcOffset`).
 5. **Key custody.** Where the signing private key will live (environment
    secret, KMS-style signer, HSM). It must never be committed or logged.
-6. **Where the statement record lives** (SPEC 10.1) and how long it is kept.
+6. **Where the statement record lives** (SPEC 10.1), how long it is kept,
+   and how it is backed up. A statement whose record is lost is shown to
+   reviewers as not issued, the same as a forgery. Ask what happens to
+   statements issued after the newest backup if the database is restored.
 7. **Whether they can offer the owner check** (SPEC 11): do they have an app
    that can receive a push and hold a key? If not, set `ownerCheck: false`
    and skip it. Ask separately about confirmation in advance (SPEC 11.4),
@@ -54,8 +60,11 @@ Before writing code, find out (from the codebase or by asking):
    so compare signatures by **verifying** them, not by equality, except in a
    test that pins aux to zero.
 2. **Refusals.** Make a verifier function refuse every entry in
-   `negative` with its `expect` code, and refuse `editedRows`. Accept
-   `retiredKeyToken`.
+   `negative` with its `expect` code, and refuse `editedRows` and every
+   entry in `rowCases`. Accept `retiredKeyToken`. The `compromised-key`
+   entry is refused by a tool that cannot ask the issuer; a verify page
+   carries on to the issuer's record instead (SPEC 13.3). If you build a verify
+   page, make it treat each entry in `ownerConfirmationCases` as stated.
 3. **The row builder.** From the company's payment data, build rows
    (SPEC 5): completed payments only, ordered by completion time, values
    exactly as they will be printed.
@@ -107,4 +116,6 @@ data.
   prints `VALID` for a statement from their staging environment.
 - The reference verify page, pointed at staging, passes every check for a
   freshly issued statement, and refuses an edited copy.
+- The statement records are in the backups, and the team knows which
+  statements a restore would lose and how their holders would be told.
 - The conformance checklist in SPEC section 15 is ticked.
