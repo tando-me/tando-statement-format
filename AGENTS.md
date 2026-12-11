@@ -35,7 +35,12 @@ Before writing code, find out (from the codebase or by asking):
 3. **What a row is in their data.** Where completed payments live; whether
    they have Lightning payment hashes and preimages, on-chain txids, and a
    local-money leg (which rail, which reference).
-4. **Their time zone offset** for printed times (SPEC 7, `utcOffset`).
+4. **Their time zone offset** for printed times (SPEC 7, `utcOffset`). It
+   is one fixed offset per statement, not a time zone. If their clocks
+   change for daylight saving, ask which they want: the offset in force
+   when the statement is issued, `+00:00`, or a statement per side of the
+   change. Never convert rows with a time zone library that shifts the
+   offset mid-statement: the printed times would stop rebuilding the rows.
 5. **Key custody.** Where the signing private key will live (environment
    secret, KMS-style signer, HSM). It must never be committed or logged.
 6. **Where the statement record lives** (SPEC 10.1), how long it is kept,

@@ -78,6 +78,19 @@ holder whose copy was re-saved must send the original again.
 A reviewer who opens only the link, with no file, still gets a result, but
 it is about the sealed details and says the file was not checked.
 
+### One offset per statement, not a time zone
+
+Each row seals its time in UTC, and the statement prints times at one fixed
+offset from the header. Where clocks change for daylight saving during the
+period, some printed times are an hour away from the holder's own clock.
+
+The alternatives cost more than that. An offset on every row is a new
+sealed field for a difference in display. A named time zone would make every
+verifier carry a time zone database, and two verifiers with different
+versions of it could disagree about the same statement. With one printed
+offset, anyone can turn a printed time back into the sealed instant with
+arithmetic alone, and every time on the page names one exact moment.
+
 ### Rows hold only what is printed
 
 Each row in the sealed data holds only values that appear on the page, either
