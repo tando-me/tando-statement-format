@@ -22,8 +22,11 @@ The statement (PDF or printout), and a phone or computer with internet.
    - **Issuer's record:** the issuer confirms it issued this statement and has
      not withdrawn it.
    - **Original file** (if you opened the PDF): this is the exact file the
-     issuer sent. If it isn't, the file may have been re-saved; compare the
-     details carefully and ask for the original.
+     issuer sent. If it isn't, the page stops. The file may have been
+     edited, or only saved again by a program that changed it, and the page
+     cannot tell which. Ask for the original file. Open the PDF whenever you
+     have it: from the QR code alone, the page can check the statement's
+     details but not the document in front of you.
 3. **Compare the details.** The page shows the statement's sealed summary.
    Check it matches the document in front of you: issuer, statement number,
    period, number of payments and totals. If anything differs, do not rely on

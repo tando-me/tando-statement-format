@@ -22,7 +22,7 @@
     if (q.get("known")) KNOWN_URL = q.get("known");
   }
 
-  var state = { seq: 0, token: null, header: null, issuer: null, record: null, file: null, known: false, leakedKey: false };
+  var state = { seq: 0, token: null, header: null, issuer: null, record: null, file: null, known: false, leakedKey: false, finished: false, owner: null, fileStopped: false };
 
   // ------------------------------------------------------------ issuer
 
@@ -81,8 +81,11 @@
     return p.then(function (r) {
       if (r.status === 429) return { kind: "limited" };
       var j = r.json;
-      if (r.ok && j && (j.status === "issued" || j.status === "revoked" || j.status === "unknown")) return { kind: j.status, record: j };
-      return { kind: "offline" };
+      // SPEC 10.2: an "issued" answer carries the file's fingerprint. Without it
+      // the file check could be skipped by leaving it out, so the answer does not count.
+      if (r.ok && j && j.status === "issued") return HEX64.test(j.documentSha256 || "") ? { kind: "issued", record: j } : { kind: "unreadable" };
+      if (r.ok && j && (j.status === "revoked" || j.status === "unknown")) return { kind: j.status, record: j };
+      return { kind: r.ok ? "unreadable" : "offline" };
     }, function () { return { kind: "offline" }; });
   }
 
@@ -153,6 +156,7 @@
     show("ownerButtons", true);
     show("s3intro", true);
     state.record = null; state.issuer = null; state.leakedKey = false;
+    state.finished = false; state.owner = null; state.fileStopped = false;
   }
 
   var MESSAGES = {
@@ -208,6 +212,7 @@
             revoked: ["bad", "The issuer has withdrawn this statement.", "Withdrawn by the issuer" + (s.record && s.record.revokedAt ? " on " + s.record.revokedAt.slice(0, 10) : "") + ".", "Do not rely on it."],
             unknown: ["bad", "The issuer has no record of issuing this statement.", "Not issued by " + parsed.header.issuer + ".", "Do not rely on it."],
             limited: ["warn", "Not confirmed: too many checks from this connection.", "Try again shortly.", "Wait a few minutes and reload the page."],
+            unreadable: ["warn", "Not confirmed: the issuer's answer could not be read.", "Could not confirm with the issuer.", "Do not rely on the statement until this check passes."],
             offline: ["warn", "Not confirmed: the issuer could not be reached.", "Could not reach the issuer.", "Check your connection and reload. Do not rely on the statement until this check passes."]
           }[s.kind];
           mark("record", map[0], map[1]); note("r2", map[0], map[2], map[3]);
@@ -219,7 +224,7 @@
         mark("file", "busy", "Comparing the file with the issuer's record…");
         return pace(Promise.resolve()).then(function () {
           if (!current()) return;
-          fileResult();
+          if (!fileResult()) { stopAtFile(); return; }
           stepState(2, "done"); stepState(3, "current");
           show("matchAsk", true);
         });
@@ -232,22 +237,32 @@
     });
   }
 
+  // False when the reviewer's file is not the file the issuer issued.
   function fileResult() {
     var f = state.file, rec = state.record;
     if (!f || f.token !== state.token) {
       mark("file", "", "Not checked: the statement was opened from its link, not the file.");
       show("fileAgain", true);
-      return;
+      return true;
     }
     show("fileAgain", false);
-    if (rec && HEX64.test(rec.documentSha256 || "")) {
-      var same = rec.documentSha256 === f.hash;
-      mark("file", same ? "ok" : "warn", same
-        ? "This is the exact file the issuer sent. It has not been changed."
-        : "This file is not identical to the one the issuer sent. It may have been edited or saved again. Compare the details carefully, and ask the account owner for the original file.");
-    } else {
-      mark("file", "", "The issuer's record has no file fingerprint to compare with.");
-    }
+    var same = rec.documentSha256 === f.hash;
+    mark("file", same ? "ok" : "warn", same
+      ? "This is the exact file the issuer sent. It has not been changed."
+      : "This is not the file the issuer sent.");
+    return same;
+  }
+
+  // SPEC 12, step 2: a file that differs never reaches a result. The sealed
+  // details are genuine, but they say nothing about what this file shows.
+  function stopAtFile() {
+    stopOwner();
+    state.fileStopped = true; state.finished = false;
+    stepState(2, "stopped");
+    [3, 4, 5].forEach(function (n) { stepState(n, "off"); });
+    ["card", "matchAsk", "mismatch", "ownerAdvance", "ownerOff", "ownerOn", "ownerWait", "ownerResult", "final", "finalKnown"].forEach(function (id) { show(id, false); });
+    show("s3intro", true);
+    note("r2", "warn", "This file cannot be relied on.", "It is not the file " + state.header.issuer + " issued. It may have been edited, or only saved again by a program that rewrote it: this page cannot tell which. Ask the account owner for the original file and open it here.");
   }
 
   function readPdf(file) {
@@ -261,7 +276,13 @@
         var m = /TSF1 ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/.exec(text);
         state.file = { hash: h, token: m ? m[1] : null };
         if (!m) { reset(); $("err1").textContent = "This PDF is not a Bitcoin Account Statement in a format this page can check."; show("err1", true); return; }
-        if (m[1] === state.token && state.record) { fileResult(); return; }
+        // The same statement, already checked up to here: check the file in
+        // place, so an owner check the reviewer has done is not lost.
+        if (m[1] === state.token && state.record && !state.fileStopped) {
+          if (!fileResult()) stopAtFile();
+          else if (state.finished) finish(state.owner);
+          return;
+        }
         if (history.replaceState) history.replaceState(null, "", "#" + m[1]);
         load(m[1], "pdf");
       });
@@ -294,20 +315,28 @@
 
   function finish(owner) {
     stepState(4, "done"); stepState(5, "done");
+    state.finished = true; state.owner = owner;
     var fileOk = $("m-file").classList.contains("ok");
     var issuer = state.header.issuer;
-    var what = state.leakedKey
-      ? "It matches what " + issuer + " recorded" + (fileOk ? ", and the file is unchanged" : "") + ". The key that sealed it has since leaked, so this result rests on " + issuer + "'s record and not on the seal"
-      : "It carries " + issuer + "'s digital seal" + (fileOk ? ", the file is unchanged," : "") + " and it matches what " + issuer + " recorded";
     // SPEC 12.2: the result names the domain and is never a bare "Verified".
-    // SPEC 12.2: "owner confirmed" is for the live check only; a confirmation
-    // in advance is always reported with its date.
+    // It says "statement" only when the file was checked: opened from the
+    // link alone, the page has seen the sealed details and no document.
+    // "Owner confirmed" is for the live check only; a confirmation in
+    // advance is always reported with its date.
     var adv = advanceConfirmation(state.record);
     var head = owner ? ", owner confirmed." : adv ? ", confirmed by the account owner on " + adv.on + "." : ".";
-    var tail = owner ? ". The person who approved the request on " + owner + " controls the account it belongs to."
-      : adv ? ". The account owner confirmed it in advance on " + adv.on + ". That the person who gave you the statement is the owner was not checked."
-      : ". The account owner was not confirmed.";
-    note("final", "ok", "Genuine statement from " + issuer + head, what + tail);
+    var parts = [
+      state.leakedKey
+        ? "These details match what " + issuer + " recorded. The key that sealed them has since leaked, so this result rests on " + issuer + "'s record and not on the seal."
+        : "These details carry " + issuer + "'s digital seal and match what " + issuer + " recorded.",
+      fileOk
+        ? "The file is the one " + issuer + " issued, unchanged."
+        : "The file was not checked. Open the PDF on this page to check that the document you were given is the one " + issuer + " issued.",
+      owner ? "The person who approved the request on " + owner + " controls the account it belongs to."
+        : adv ? "The account owner confirmed it in advance on " + adv.on + ". That the person who gave you the statement is the owner was not checked."
+        : "The account owner was not confirmed."
+    ];
+    note("final", "ok", (fileOk ? "Genuine statement from " : "Genuine details from ") + issuer + head, parts.join(" "));
     var k = $("finalKnown");
     k.className = "note " + (state.known ? "ok" : "warn");
     k.textContent = state.known

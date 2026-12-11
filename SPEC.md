@@ -377,6 +377,10 @@ returns `"unknown"`.
 | `{"status":"revoked","documentSha256":"<64 hex>","revokedAt":"<UTC instant>"}` | Issued, then withdrawn. |
 | `{"status":"unknown"}` | No record of this token. |
 
+A verify page MUST treat an `"issued"` response without a well-formed
+`documentSha256` as no answer: otherwise leaving it out would skip the file
+check.
+
 An `"issued"` response MAY also carry `ownerConfirmation`
 ([section 11.4](#114-confirmation-in-advance)). Verify pages MUST ignore
 response fields they do not know.
@@ -528,9 +532,16 @@ Parse the token ([section 9.1](#91-the-token)), check canonical form
    check its `issuer` equals the header's, find `keyId`, verify the seal.
 2. **Issuer's record.** `POST {api}/status`. Only `"issued"` passes.
 3. **Original file.** If the reviewer opened a PDF, compare its SHA-256 with
-   `documentSha256`. A mismatch is a warning, not proof of forgery: the file
-   may have been re-saved. The reviewer is told to compare details carefully
-   and to ask the holder for the original file.
+   `documentSha256`. If they differ, the page stops here (result
+   `file-mismatch`) and MUST NOT go on to a result. The file may have been
+   edited, or only saved again by a program that rewrote it. The page
+   cannot tell which, says so, and asks for the original file. The sealed
+   details are still genuine, but they say nothing about what a different
+   file shows: someone can change the rows and leave every sealed total as
+   it was.
+
+   If the reviewer opened only the link, there is no file to compare. The
+   page goes on, and its result says the file was not checked.
 
 ### Step 3: Details match
 
@@ -553,7 +564,7 @@ this step.
 ### Step 5: Result
 
 A summary of what passed, worded no more strongly than what was checked,
-and naming the issuer's domain ([section 12.2](#122-what-a-verify-page-shows-and-never-shows)).
+saying whether the file was checked, and naming the issuer's domain ([section 12.2](#122-what-a-verify-page-shows-and-never-shows)).
 
 ### 12.1 Result codes
 
@@ -572,6 +583,7 @@ Verifiers SHOULD use these codes (the test vectors do):
 | `bad-signature` | Seal does not match | Not genuine |
 | `unknown` | Issuer has no record | Not issued by this issuer |
 | `revoked` | Issuer withdrew it | Withdrawn on <date> |
+| `file-mismatch` | The file opened is not the file the issuer issued | This file cannot be relied on; ask for the original |
 | `invalid-row` | A printed row breaks a rule of [section 5](#5-rows) (offline tools) | Not genuine |
 | `row-count` / `root-mismatch` / `totals-mismatch` | Printed rows do not match the seal (offline tools) | Not genuine |
 
@@ -595,7 +607,10 @@ Verifiers SHOULD use these codes (the test vectors do):
 - MUST NOT show rows, counterparties or anything not in the header.
 - MUST insert every value as text, never as HTML.
 - MUST NOT claim more than what was checked. "Genuine" means seal and
-  record passed. "Unchanged" additionally needs the file check. "Owner
+  record passed. "Genuine statement" and "unchanged" additionally need the
+  file check: without it the result is "Genuine details from example.com"
+  and says the file was not checked. A file that differs from the issuer's
+  record never gets a result. "Owner
   confirmed" needs an approved live owner check. A confirmation in advance
   is always reported with its date ("confirmed by the account owner on
   2026-12-01"), never as "owner confirmed".
@@ -712,6 +727,7 @@ reason verify pages check online.
 - [ ] Every `ownerConfirmationCases` vector shown or ignored as expected
 - [ ] Checks run and shown in the [section 12](#12-verifying-a-statement) order
 - [ ] PDF hashed in the browser; bytes never uploaded
+- [ ] A file that differs from the issuer's record never reaches a result; a result from the link alone says the file was not checked
 - [ ] No redirect followed from an issuer; fetches capped at 64 KB and timed out
 - [ ] Issuer domain shown prominently and named in the result; no bare "Verified"
 - [ ] Whether the page knows the issuer shown apart from the checks' result
