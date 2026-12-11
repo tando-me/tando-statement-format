@@ -28,7 +28,10 @@ Before writing code, find out (from the codebase or by asking):
    long-term, on HTTPS.
 2. **How accounts are identified.** A high-entropy public key? Or a phone
    number, email or numeric id? This decides how the account fingerprint is
-   derived (SPEC 7.1). Never a plain hash of a phone number.
+   derived (SPEC 7.1). Never a plain hash of a phone number. If it is a
+   key, ask two more things: can an account ever move to a new key, and
+   does anyone but the app and the server ever see the key? A yes to
+   either means the keyed-hash rule, not a hash of the key.
 3. **What a row is in their data.** Where completed payments live; whether
    they have Lightning payment hashes and preimages, on-chain txids, and a
    local-money leg (which rail, which reference).

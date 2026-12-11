@@ -272,7 +272,18 @@ The issuer MUST derive it so that it is:
 How:
 
 - If the account is identified by a high-entropy public key (as in Tando,
-  where it is the app's 32-byte key), use `SHA-256(key bytes)`.
+  where it is the app's 32-byte key), use `SHA-256(key bytes)`. This is
+  safe only while both of these hold:
+  - the key never changes for the life of the account. A new key would be
+    a new fingerprint, and the account's statements would stop matching
+    each other;
+  - the key is known only to the holder's app and the issuer. A public key
+    is not a secret. Anyone who learns it can hash it and recognise every
+    statement on that account.
+
+  An issuer whose accounts can move to a new key, or whose account keys are
+  visible to anyone else (a key also used as a Nostr identity, a Lightning
+  node key), MUST use the next rule instead.
 - Otherwise (phone number, email, username, numeric id) use
   `HMAC-SHA-256(issuer_secret, account_id)` with a secret of at least 32
   random bytes that is kept for the life of the issuer, or store a random
@@ -451,8 +462,9 @@ Pages poll every 2 seconds and stop at any status other than `pending`.
 ### 11.3 Requirements on the issuer
 
 - The approval MUST be bound to the account the statement belongs to,
-  re-resolved at the time of the check (the holder may have moved to a new
-  device or key).
+  re-resolved at the time of the check. Where an issuer's accounts can
+  move to a new device or key, the approval follows the account, not the
+  device or key that was in use when the statement was issued.
 - An answer counts once, only while pending and unexpired, and only from
   the holder's account. A wrong number fails the challenge.
 - The issuer MUST NOT describe an approval as proof of who the presenter
@@ -717,7 +729,7 @@ reason verify pages check online.
 - [ ] `statements.json` served as in [3.2](#32-statementsjson), CORS open, no redirect
 - [ ] Signing key used only for statements; vetted BIP-340 library
 - [ ] Every key published with its status and dates; a leaked key marked `"compromised"`, never `"retired"`
-- [ ] Account fingerprint is stable, unique and not reversible ([7.1](#71-the-account-fingerprint))
+- [ ] Account fingerprint is stable, unique and not reversible ([7.1](#71-the-account-fingerprint)); a hash of a key only if that key never changes and nobody else sees it
 - [ ] Rows: completed payments only, ordered, no counterparty data in the leaf
 - [ ] Every row value printed exactly or through a [5.1](#51-what-the-page-must-show) transform
 - [ ] Root, header and seal reproduce `test-vectors/tsf1.json` byte for byte
