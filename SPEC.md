@@ -203,7 +203,7 @@ every row and the root without asking the issuer:
 
 | Value | May be printed as |
 |---|---|
-| `t` | Local time at the header's `utcOffset`, `YYYY-MM-DD HH:MM:SS`. |
+| `t` | The time at the header's `utcOffset`, `YYYY-MM-DD HH:MM:SS`. The same offset for every row, even across a daylight-saving change ([section 7](#7-the-header)). |
 | `dir` | `Sent` for `"out"`, `Received` for `"in"`. |
 | `sats` | BTC with exactly 8 decimals, for example `0.00041250`. |
 | `fiat.amountMinor` | The amount with exactly the currency's minor-unit decimals and optional `,` thousands separators, for example `6,187.00`. |
@@ -258,6 +258,16 @@ with exactly these keys and no others.
 
 A period that runs through the day of issue covers payments completed up to
 `issuedAt`.
+
+A statement has one `utcOffset`, and it does not change within the
+statement. Every printed time, and the first and last day of the period,
+is at that offset. It is not a time zone: where the holder's clocks change
+for daylight saving during the period, the issuer still chooses one offset
+for the whole statement, and some printed times will be an hour away from
+what the holder's clock showed. They are not wrong. Each row seals the
+instant in UTC, and the offset is printed, so every time on the page names
+one exact moment. An issuer that would rather avoid the difference MAY use
+`"+00:00"`, or issue a separate statement for each side of the change.
 
 ### 7.1 The account fingerprint
 
@@ -745,7 +755,7 @@ reason verify pages check online.
 - [ ] Every key published with its status and dates; a leaked key marked `"compromised"`, never `"retired"`
 - [ ] Account fingerprint is stable, unique and not reversible ([7.1](#71-the-account-fingerprint)); a hash of a key only if that key never changes and nobody else sees it
 - [ ] Rows: completed payments only, ordered, no counterparty data in the leaf
-- [ ] Every row value printed exactly or through a [5.1](#51-what-the-page-must-show) transform
+- [ ] Every row value printed exactly or through a [5.1](#51-what-the-page-must-show) transform; one `utcOffset` for the whole statement, printed on it
 - [ ] Root, header and seal reproduce `test-vectors/tsf1.json` byte for byte
 - [ ] Token in a QR code and in `/Keywords`, uncompressed info dictionary
 - [ ] Record (with `documentSha256`) stored durably before the PDF is released, and covered by backups
