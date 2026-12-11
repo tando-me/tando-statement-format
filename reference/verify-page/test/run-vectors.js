@@ -29,6 +29,12 @@ function verify(token) {
 var cases = [["sample statement", verify(v.token), "ok"], ["retired key", verify(v.retiredKeyToken.token), "ok"]];
 v.negative.forEach(function (n) { cases.push([n.name, verify(n.token), n.expect]); });
 
+var oc = v.ownerConfirmationCases, now = Date.parse(oc.now);
+oc.cases.forEach(function (c) {
+  var got = Core.advanceConfirmation({ ownerConfirmation: c.ownerConfirmation }, now) ? "shown" : "ignored";
+  cases.push(["confirmation in advance: " + c.name, got, c.expect]);
+});
+
 var failed = 0;
 cases.forEach(function (c) {
   var ok = c[1] === c[2];

@@ -54,8 +54,9 @@ Before writing code, find out (from the codebase or by asking):
    so compare signatures by **verifying** them, not by equality, except in a
    test that pins aux to zero.
 2. **Refusals.** Make a verifier function refuse every entry in
-   `negative` with its `expect` code, and refuse `editedRows`. Accept
-   `retiredKeyToken`.
+   `negative` with its `expect` code, and refuse `editedRows` and every
+   entry in `rowCases`. Accept `retiredKeyToken`. If you build a verify
+   page, make it treat each entry in `ownerConfirmationCases` as stated.
 3. **The row builder.** From the company's payment data, build rows
    (SPEC 5): completed payments only, ordered by completion time, values
    exactly as they will be printed.

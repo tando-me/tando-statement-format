@@ -251,6 +251,168 @@
       "expect": "malformed",
       "about": "the signature part has a length no base64url text can have",
       "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.abcde"
+    },
+    {
+      "name": "missing-field",
+      "expect": "invalid-field",
+      "about": "the header has no merkleRoot",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJwZXJpb2RFbmQiOiIyMDI2LTA5LTMwIiwicGVyaW9kU3RhcnQiOiIyMDI2LTA5LTAxIiwic2F0c0luIjo4OTAwMCwic2F0c091dCI6MTY0NTg0LCJzdGF0ZW1lbnRObyI6IkVXLTIwMjYtMDktMDA0MiIsInV0Y09mZnNldCI6IiswMzowMCJ9.L6fCwEfvcvhvjb99u48FILPE6MN61I7uWZ4zbYoiEE_dgsFHiy0j-D-AvRygOZeOls69xSIs3bphImbApAmKMA"
+    },
+    {
+      "name": "unknown-field",
+      "expect": "invalid-field",
+      "about": "the header has a key tsf/1 does not define",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsIm5vdGUiOiJ4IiwicGVyaW9kRW5kIjoiMjAyNi0wOS0zMCIsInBlcmlvZFN0YXJ0IjoiMjAyNi0wOS0wMSIsInNhdHNJbiI6ODkwMDAsInNhdHNPdXQiOjE2NDU4NCwic3RhdGVtZW50Tm8iOiJFVy0yMDI2LTA5LTAwNDIiLCJ1dGNPZmZzZXQiOiIrMDM6MDAifQ.IY6Fd7VtvEgfu59p76vCP4zYXq2mKZs4_Ccuiay6wEhcqPP_LRBqysszXMrPNStvhBT1UldDBP27h4FHWeJ_Ww"
+    },
+    {
+      "name": "period-reversed",
+      "expect": "invalid-field",
+      "about": "periodEnd is before periodStart",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMDEiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMzAiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.YH8kDMZ5DcsVa7OstSKrjMfpsRqJgbFAYOoMPqamUDkkhPibGZbHjPG0C5kcdwXd7si_k5ASaAcsQLUcBGjXtw"
+    },
+    {
+      "name": "impossible-date",
+      "expect": "invalid-field",
+      "about": "periodEnd is a day that does not exist",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzEiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.E96Z6HLzPopeM6HXdQBK-Tnqr8wNzSmmguddEIEW6CBReiExv_cEGE9twOh7mCcKSQwCgCmrzh29O76-DYTiQw"
+    },
+    {
+      "name": "bad-utc-offset",
+      "expect": "invalid-field",
+      "about": "utcOffset is beyond +14:00",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzE1OjAwIn0.amGeEKsz0_dlyl1NGDQVnpDXkTf-7JizwCkvjg4q6l7q6QtLWewm2_ZyKVRIlqYbOe41gNkSmGB9nTU234ZLOA"
+    },
+    {
+      "name": "bad-issued-at",
+      "expect": "invalid-field",
+      "about": "issuedAt is not a UTC instant",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDEgMDY6MDA6MDAiLCJpc3N1ZXIiOiJleGFtcGxlLmNvbSIsImtleUlkIjoiMjAyNi0xMSIsIm1lcmtsZVJvb3QiOiJlNzc2NDE1ZjhhZmUzM2EzOTlkOGQxMWFmN2VhMDA4YTNjYjQ5ZDhjMjY1Yjk5M2MzMDNhZTg2YTFkYTk5Mjg1IiwicGVyaW9kRW5kIjoiMjAyNi0wOS0zMCIsInBlcmlvZFN0YXJ0IjoiMjAyNi0wOS0wMSIsInNhdHNJbiI6ODkwMDAsInNhdHNPdXQiOjE2NDU4NCwic3RhdGVtZW50Tm8iOiJFVy0yMDI2LTA5LTAwNDIiLCJ1dGNPZmZzZXQiOiIrMDM6MDAifQ.uN3q_tHWr5OBhj7kXEuZJBDCryqhOW9Yu1SFxWMmmQz2Q8J3-30N_UH857ZSYwqFvRwIKS7DSgFyvDZh_En1Kw"
+    },
+    {
+      "name": "bad-statement-number",
+      "expect": "invalid-field",
+      "about": "statementNo has lowercase letters",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiZXctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.z_kBKT5ul3fbX2rlg72u5KwAPWKaHAyR-gf6Bp4ELjVXqMsYoMGo9mlr-u89VyE-ADyt1TOiDEXrGcsEvCpVfQ"
+    },
+    {
+      "name": "count-as-text",
+      "expect": "invalid-field",
+      "about": "count is a string, not an integer",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50IjoiNSIsImZpYXQiOnsiS0VTIjp7ImluIjo5NjAwMDAsIm91dCI6MjQ2ODcwMH19LCJmb3JtYXQiOiJ0c2YvMSIsImlzc3VlZEF0IjoiMjAyNi0xMC0wMVQwNjowMDowMFoiLCJpc3N1ZXIiOiJleGFtcGxlLmNvbSIsImtleUlkIjoiMjAyNi0xMSIsIm1lcmtsZVJvb3QiOiJlNzc2NDE1ZjhhZmUzM2EzOTlkOGQxMWFmN2VhMDA4YTNjYjQ5ZDhjMjY1Yjk5M2MzMDNhZTg2YTFkYTk5Mjg1IiwicGVyaW9kRW5kIjoiMjAyNi0wOS0zMCIsInBlcmlvZFN0YXJ0IjoiMjAyNi0wOS0wMSIsInNhdHNJbiI6ODkwMDAsInNhdHNPdXQiOjE2NDU4NCwic3RhdGVtZW50Tm8iOiJFVy0yMDI2LTA5LTAwNDIiLCJ1dGNPZmZzZXQiOiIrMDM6MDAifQ.bwxz_HntfKz1cnCPfkFSCLdBht-V0vDn7bFQO3u1qSXVUBVD4pfVZT5XcgWxP_ikSeKtpFyQPxWLD16xXwgrrw"
+    },
+    {
+      "name": "fiat-total-as-text",
+      "expect": "invalid-field",
+      "about": "a fiat total is a string, not an integer",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6Ijk2MDAwMCIsIm91dCI6MjQ2ODcwMH19LCJmb3JtYXQiOiJ0c2YvMSIsImlzc3VlZEF0IjoiMjAyNi0xMC0wMVQwNjowMDowMFoiLCJpc3N1ZXIiOiJleGFtcGxlLmNvbSIsImtleUlkIjoiMjAyNi0xMSIsIm1lcmtsZVJvb3QiOiJlNzc2NDE1ZjhhZmUzM2EzOTlkOGQxMWFmN2VhMDA4YTNjYjQ5ZDhjMjY1Yjk5M2MzMDNhZTg2YTFkYTk5Mjg1IiwicGVyaW9kRW5kIjoiMjAyNi0wOS0zMCIsInBlcmlvZFN0YXJ0IjoiMjAyNi0wOS0wMSIsInNhdHNJbiI6ODkwMDAsInNhdHNPdXQiOjE2NDU4NCwic3RhdGVtZW50Tm8iOiJFVy0yMDI2LTA5LTAwNDIiLCJ1dGNPZmZzZXQiOiIrMDM6MDAifQ.m3vFHiWLjm7wwtTGQvN4TFLIDxhTctREIudP6Ad-3BQbkC1dfA5m1tiGVHKyxwzark9rb8pbzxHxI_oCU2L13A"
+    },
+    {
+      "name": "fiat-missing-side",
+      "expect": "invalid-field",
+      "about": "a fiat currency has no out total",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwfX0sImZvcm1hdCI6InRzZi8xIiwiaXNzdWVkQXQiOiIyMDI2LTEwLTAxVDA2OjAwOjAwWiIsImlzc3VlciI6ImV4YW1wbGUuY29tIiwia2V5SWQiOiIyMDI2LTExIiwibWVya2xlUm9vdCI6ImU3NzY0MTVmOGFmZTMzYTM5OWQ4ZDExYWY3ZWEwMDhhM2NiNDlkOGMyNjViOTkzYzMwM2FlODZhMWRhOTkyODUiLCJwZXJpb2RFbmQiOiIyMDI2LTA5LTMwIiwicGVyaW9kU3RhcnQiOiIyMDI2LTA5LTAxIiwic2F0c0luIjo4OTAwMCwic2F0c091dCI6MTY0NTg0LCJzdGF0ZW1lbnRObyI6IkVXLTIwMjYtMDktMDA0MiIsInV0Y09mZnNldCI6IiswMzowMCJ9.YTuUGPgCHAxeg2HdQ2x9C8GA6X1-5o_QgUQoZbZvXtFOBGDw3aQ6PmY_Xo6QezvvTTE_SO91o8BJaHgdf3YcNA"
+    },
+    {
+      "name": "fiat-empty",
+      "expect": "invalid-field",
+      "about": "fiat is present but empty",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.6cuad6F4iVuBU0GBxGF5wjMKwJKBqbR7MUZHRxloHoFNaUgsVq6k7QszCraxkKTXT0hF2RuKTvXrbEZ_OPARaQ"
+    },
+    {
+      "name": "fiat-bad-currency",
+      "expect": "invalid-field",
+      "about": "a fiat currency code is not three capital letters",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7ImtlcyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.9EgfXch_0unjqYgmo_ufETLEbnoGhTCa8J1lqUZjF8g2Fqv-wPJQGDQWDyifTTtKDSQNKQh2YgunB5EGhT_QFg"
+    },
+    {
+      "name": "other-issuer",
+      "expect": "no-key",
+      "about": "sealed with the issuer's key, but the header names another domain",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoib3RoZXIuZXhhbXBsZSIsImtleUlkIjoiMjAyNi0xMSIsIm1lcmtsZVJvb3QiOiJlNzc2NDE1ZjhhZmUzM2EzOTlkOGQxMWFmN2VhMDA4YTNjYjQ5ZDhjMjY1Yjk5M2MzMDNhZTg2YTFkYTk5Mjg1IiwicGVyaW9kRW5kIjoiMjAyNi0wOS0zMCIsInBlcmlvZFN0YXJ0IjoiMjAyNi0wOS0wMSIsInNhdHNJbiI6ODkwMDAsInNhdHNPdXQiOjE2NDU4NCwic3RhdGVtZW50Tm8iOiJFVy0yMDI2LTA5LTAwNDIiLCJ1dGNPZmZzZXQiOiIrMDM6MDAifQ.SEbHufag1sPQRP3E6RNureYbl-xFQygl-IzoH7F-nGWBWNuXZBMvrNyr7Dn4sSqsy6x3uFLaLqcqN04WldhcYQ"
+    },
+    {
+      "name": "negative-number",
+      "expect": "not-canonical",
+      "about": "a number is negative",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50IjotMSwiZmlhdCI6eyJLRVMiOnsiaW4iOjk2MDAwMCwib3V0IjoyNDY4NzAwfX0sImZvcm1hdCI6InRzZi8xIiwiaXNzdWVkQXQiOiIyMDI2LTEwLTAxVDA2OjAwOjAwWiIsImlzc3VlciI6ImV4YW1wbGUuY29tIiwia2V5SWQiOiIyMDI2LTExIiwibWVya2xlUm9vdCI6ImU3NzY0MTVmOGFmZTMzYTM5OWQ4ZDExYWY3ZWEwMDhhM2NiNDlkOGMyNjViOTkzYzMwM2FlODZhMWRhOTkyODUiLCJwZXJpb2RFbmQiOiIyMDI2LTA5LTMwIiwicGVyaW9kU3RhcnQiOiIyMDI2LTA5LTAxIiwic2F0c0luIjo4OTAwMCwic2F0c091dCI6MTY0NTg0LCJzdGF0ZW1lbnRObyI6IkVXLTIwMjYtMDktMDA0MiIsInV0Y09mZnNldCI6IiswMzowMCJ9.LrqzrrGdC88TN-ztH0MsrTkimj1MIxmNBvDdI16K_Be8a-dUM1SR-GSWrBPM_0POexu5FPV2v0rbNj07s2yjOA"
+    },
+    {
+      "name": "number-too-large",
+      "expect": "not-canonical",
+      "about": "a number is above 2^53 - 1",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo5MDA3MTk5MjU0NzQwOTkyLCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.7towjHeD2GF5WTUy7jh7ygU4LizuyJoHgivAw4tZT9obFFvcDAna_qRKSAktw-TV1jukL0XI4WrmIkrl6xNsFA"
+    },
+    {
+      "name": "array-value",
+      "expect": "not-canonical",
+      "about": "a value is an array",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50IjpbNV0sImZpYXQiOnsiS0VTIjp7ImluIjo5NjAwMDAsIm91dCI6MjQ2ODcwMH19LCJmb3JtYXQiOiJ0c2YvMSIsImlzc3VlZEF0IjoiMjAyNi0xMC0wMVQwNjowMDowMFoiLCJpc3N1ZXIiOiJleGFtcGxlLmNvbSIsImtleUlkIjoiMjAyNi0xMSIsIm1lcmtsZVJvb3QiOiJlNzc2NDE1ZjhhZmUzM2EzOTlkOGQxMWFmN2VhMDA4YTNjYjQ5ZDhjMjY1Yjk5M2MzMDNhZTg2YTFkYTk5Mjg1IiwicGVyaW9kRW5kIjoiMjAyNi0wOS0zMCIsInBlcmlvZFN0YXJ0IjoiMjAyNi0wOS0wMSIsInNhdHNJbiI6ODkwMDAsInNhdHNPdXQiOjE2NDU4NCwic3RhdGVtZW50Tm8iOiJFVy0yMDI2LTA5LTAwNDIiLCJ1dGNPZmZzZXQiOiIrMDM6MDAifQ.mt95d3Lv5OXGCWy5WPvFzI_PACWuOExohBFKYX_R4JpPlHlgsXXkkAQjATHH9Rf4_GlEkrhaDarH72p2WzSVTA"
+    },
+    {
+      "name": "boolean-value",
+      "expect": "not-canonical",
+      "about": "a value is true",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijp0cnVlLCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.5Wo3cOzGxmX-7K1OF0FsG1exuWcbIQ8k4pC2zsEmr-6D3XOZEQaaCxh3CvNlr9aiTZ6wNR0eB5gVq8-Xmids_w"
+    },
+    {
+      "name": "null-value",
+      "expect": "not-canonical",
+      "about": "a value is null",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50IjpudWxsLCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.LSKBnWdKiQxdEW-cjdzgR1uHXmkfcQ-wJRfbuClJBYYHbvl0xTKgAc2rZDe5H8lC4KtIa69kvdZVc41LOZe7HQ"
+    },
+    {
+      "name": "duplicate-key",
+      "expect": "not-canonical",
+      "about": "a key appears twice",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJjb3VudCI6NSwiZmlhdCI6eyJLRVMiOnsiaW4iOjk2MDAwMCwib3V0IjoyNDY4NzAwfX0sImZvcm1hdCI6InRzZi8xIiwiaXNzdWVkQXQiOiIyMDI2LTEwLTAxVDA2OjAwOjAwWiIsImlzc3VlciI6ImV4YW1wbGUuY29tIiwia2V5SWQiOiIyMDI2LTExIiwibWVya2xlUm9vdCI6ImU3NzY0MTVmOGFmZTMzYTM5OWQ4ZDExYWY3ZWEwMDhhM2NiNDlkOGMyNjViOTkzYzMwM2FlODZhMWRhOTkyODUiLCJwZXJpb2RFbmQiOiIyMDI2LTA5LTMwIiwicGVyaW9kU3RhcnQiOiIyMDI2LTA5LTAxIiwic2F0c0luIjo4OTAwMCwic2F0c091dCI6MTY0NTg0LCJzdGF0ZW1lbnRObyI6IkVXLTIwMjYtMDktMDA0MiIsInV0Y09mZnNldCI6IiswMzowMCJ9.OyoAdiEmmE0N1uNbhidRSHqvFa0c2fnqpo1-TBvaWD2Qc3vyLLCi9TBXWxYZzm58L7FB5Nak2keAUZMZy5XwfA"
+    },
+    {
+      "name": "whitespace",
+      "expect": "not-canonical",
+      "about": "a space follows a colon",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50IjogNSwiZmlhdCI6eyJLRVMiOnsiaW4iOjk2MDAwMCwib3V0IjoyNDY4NzAwfX0sImZvcm1hdCI6InRzZi8xIiwiaXNzdWVkQXQiOiIyMDI2LTEwLTAxVDA2OjAwOjAwWiIsImlzc3VlciI6ImV4YW1wbGUuY29tIiwia2V5SWQiOiIyMDI2LTExIiwibWVya2xlUm9vdCI6ImU3NzY0MTVmOGFmZTMzYTM5OWQ4ZDExYWY3ZWEwMDhhM2NiNDlkOGMyNjViOTkzYzMwM2FlODZhMWRhOTkyODUiLCJwZXJpb2RFbmQiOiIyMDI2LTA5LTMwIiwicGVyaW9kU3RhcnQiOiIyMDI2LTA5LTAxIiwic2F0c0luIjo4OTAwMCwic2F0c091dCI6MTY0NTg0LCJzdGF0ZW1lbnRObyI6IkVXLTIwMjYtMDktMDA0MiIsInV0Y09mZnNldCI6IiswMzowMCJ9.QJEvVPhDOA8vR_BvPeQkTcicrq8dUZvAk9mp-cYilvQPCIpKVjWJpaSx7hjmsjsaHMqum8Lk5Lw0MCJ778n77w"
+    },
+    {
+      "name": "escaped-character",
+      "expect": "not-canonical",
+      "about": "a letter is written as a \\u escape",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiXHUwMDQ1Vy0yMDI2LTA5LTAwNDIiLCJ1dGNPZmZzZXQiOiIrMDM6MDAifQ.7buA9nG0wV-_3sOzRwQ9nJDtXggihu3gN36d1_8CXLB6fMoobNNamAUCyHNIKdE_K_CEPfW5cMmX4y-ZxVrr3w"
+    },
+    {
+      "name": "non-ascii-bytes",
+      "expect": "malformed",
+      "about": "the header bytes are not ASCII",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiw4lXLTIwMjYtMDktMDA0MiIsInV0Y09mZnNldCI6IiswMzowMCJ9.6YOOJL4-jUdBX8zNGyOf0O_kgPA1M1qUg2U81Gdhy_vbGmDhqIcsw2IN9I9dKOz5v3eAafKElp9NEO50i_JLww"
+    },
+    {
+      "name": "not-an-object",
+      "expect": "malformed",
+      "about": "the header is a JSON string, not an object",
+      "token": "InRzZi8xIg.fRmG-MP3Ze9cstJpFno7nRk3TW4XvRSI7huhQDjDuLwPHPnRN6b2-bw_qtHxx9pKxIle5tTBxgLEb00YJ40b3A"
+    },
+    {
+      "name": "not-json",
+      "expect": "malformed",
+      "about": "the header is not JSON",
+      "token": "dHNmLzEgc3RhdGVtZW50.TOb9ULoUGLKUs536eqIBWgqaUVy_DYKW_LSvGwmqfeGw0MsXlJsOOxi7KTsjE83S4J96IRYDKE6uyE9d8RA8nA"
+    },
+    {
+      "name": "three-parts",
+      "expect": "malformed",
+      "about": "a third part follows the signature",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.Fy20HdkXglr5NoCtVd0xCd4W_L6B6rXGv9hKGpnpYxJ7Wn7MTRIYcnmfUVcC-du4J_g1dlEdej0xwM8_ciqieg.AAAA"
+    },
+    {
+      "name": "short-signature",
+      "expect": "malformed",
+      "about": "the signature is 63 bytes",
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAwLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.Fy20HdkXglr5NoCtVd0xCd4W_L6B6rXGv9hKGpnpYxJ7Wn7MTRIYcnmfUVcC-du4J_g1dlEdej0xwM8_ciqi"
+    },
+    {
+      "name": "too-long",
+      "expect": "malformed",
+      "about": "the token is over 4,096 characters",
+      "token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.Fy20HdkXglr5NoCtVd0xCd4W_L6B6rXGv9hKGpnpYxJ7Wn7MTRIYcnmfUVcC-du4J_g1dlEdej0xwM8_ciqieg"
     }
   ],
   "editedRows": {
@@ -312,6 +474,890 @@
         "currency": "KES",
         "amount": "9,600.00",
         "ref": "SJU7RT5B9D"
+      }
+    ]
+  },
+  "rowCases": [
+    {
+      "name": "row-removed",
+      "expect": "row-count",
+      "about": "the last row is left out",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "SJ31QK2M4P"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        }
+      ]
+    },
+    {
+      "name": "direction-flipped",
+      "expect": "root-mismatch",
+      "about": "row 02 is printed as Sent",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "SJ31QK2M4P"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Sent",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ]
+    },
+    {
+      "name": "totals-not-sums",
+      "expect": "totals-mismatch",
+      "about": "the true rows, under a validly sealed header whose satsIn is 1 too high",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "SJ31QK2M4P"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ],
+      "token": "eyJhY2NvdW50IjoiM2Y2NjIyNzViNTNhMDU2YzdmYjkxZmU0ZTViOThmMDBmNmVmNmM5Zjk3YjMzNThlMTVkYWYzM2Y3YTcwMzdjYSIsImNvdW50Ijo1LCJmaWF0Ijp7IktFUyI6eyJpbiI6OTYwMDAwLCJvdXQiOjI0Njg3MDB9fSwiZm9ybWF0IjoidHNmLzEiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMDFUMDY6MDA6MDBaIiwiaXNzdWVyIjoiZXhhbXBsZS5jb20iLCJrZXlJZCI6IjIwMjYtMTEiLCJtZXJrbGVSb290IjoiZTc3NjQxNWY4YWZlMzNhMzk5ZDhkMTFhZjdlYTAwOGEzY2I0OWQ4YzI2NWI5OTNjMzAzYWU4NmExZGE5OTI4NSIsInBlcmlvZEVuZCI6IjIwMjYtMDktMzAiLCJwZXJpb2RTdGFydCI6IjIwMjYtMDktMDEiLCJzYXRzSW4iOjg5MDAxLCJzYXRzT3V0IjoxNjQ1ODQsInN0YXRlbWVudE5vIjoiRVctMjAyNi0wOS0wMDQyIiwidXRjT2Zmc2V0IjoiKzAzOjAwIn0.vyRhcnbn2GBZtfOoI0v9SSn7m0MlilQXlJHtWVADUKDn6p9-SuvMhGvxwrM2D8OOEL_RgyGHjAw2BqCd2wXh7g"
+    },
+    {
+      "name": "number-gap",
+      "expect": "invalid-row",
+      "about": "row 03 is numbered 07",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "SJ31QK2M4P"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "07",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ]
+    },
+    {
+      "name": "out-of-order",
+      "expect": "invalid-row",
+      "about": "rows 02 and 03 have each other's times",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "SJ31QK2M4P"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ]
+    },
+    {
+      "name": "two-references",
+      "expect": "invalid-row",
+      "about": "row 04 has a Lightning hash as well as its on-chain output",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "SJ31QK2M4P"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ]
+    },
+    {
+      "name": "no-reference",
+      "expect": "invalid-row",
+      "about": "row 02 has neither a Lightning hash nor an on-chain output",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "SJ31QK2M4P"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ]
+    },
+    {
+      "name": "unknown-column",
+      "expect": "invalid-row",
+      "about": "row 01 has a value tsf/1 does not define",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "SJ31QK2M4P",
+          "note": "x"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ]
+    },
+    {
+      "name": "type-too-long",
+      "expect": "invalid-row",
+      "about": "row 01's type is 41 characters",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "SJ31QK2M4P"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ]
+    },
+    {
+      "name": "bad-rail",
+      "expect": "invalid-row",
+      "about": "row 01's rail is not lowercase letters, digits and hyphens",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "MPESA KE",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "SJ31QK2M4P"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ]
+    },
+    {
+      "name": "ref-too-long",
+      "expect": "invalid-row",
+      "about": "row 01's reference is 65 characters",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ]
+    },
+    {
+      "name": "fiat-incomplete",
+      "expect": "invalid-row",
+      "about": "row 01 has a rail and an amount but no reference",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.00041250",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ]
+    },
+    {
+      "name": "btc-seven-decimals",
+      "expect": "invalid-row",
+      "about": "row 01's bitcoin amount shows 7 decimals",
+      "printed": [
+        {
+          "no": "01",
+          "time": "2026-09-03 09:12:45",
+          "direction": "Sent",
+          "type": "Send Money",
+          "btc": "0.0004125",
+          "lightning": "3d7ebb80b0fddde9e383010d2ed42fa0e7013eedcc6a640e631ada9c03b62814",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "6,187.00",
+          "ref": "SJ31QK2M4P"
+        },
+        {
+          "no": "02",
+          "time": "2026-09-09 17:02:10",
+          "direction": "Received",
+          "type": "Received",
+          "btc": "0.00025000",
+          "lightning": "77f183b3eaf2012caf8151409ab8b6d95b6c7cc9189c2295e46f97a5e434c7c7"
+        },
+        {
+          "no": "03",
+          "time": "2026-09-14 23:59:59",
+          "direction": "Sent",
+          "type": "Buy Goods",
+          "btc": "0.00003334",
+          "lightning": "78acb27275a18454a11f24c953685a8cd7a2384d3ed2be9e1bae980f72b6429f",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "500.00",
+          "ref": "SJE4LN8X2C"
+        },
+        {
+          "no": "04",
+          "time": "2026-09-22 12:40:00",
+          "direction": "Sent",
+          "type": "Bank Transfer",
+          "btc": "0.00120000",
+          "onchain": "0c3dac14311572f4dda70ce7e4f0d5823ba725326a9aac5f4fbd77265fe3b931:1",
+          "rail": "pesalink-ke",
+          "currency": "KES",
+          "amount": "18,000.00",
+          "ref": "PL7731904452"
+        },
+        {
+          "no": "05",
+          "time": "2026-09-30 23:30:00",
+          "direction": "Received",
+          "type": "Buy Bitcoin",
+          "btc": "0.00064000",
+          "lightning": "15fde1543e9588d41825ba5509a56c606f953bf3671c8bcd00b4fe46cab3b478",
+          "rail": "mpesa-ke",
+          "currency": "KES",
+          "amount": "9,600.00",
+          "ref": "SJU7RT5B9D"
+        }
+      ]
+    }
+  ],
+  "ownerConfirmationCases": {
+    "about": "ownerConfirmation values from a status response, judged at the instant `now`",
+    "now": "2026-12-10T12:00:00Z",
+    "cases": [
+      {
+        "name": "standing",
+        "expect": "shown",
+        "about": "stands now, for exactly 30 days",
+        "ownerConfirmation": {
+          "confirmedAt": "2026-12-01T09:00:00Z",
+          "expiresAt": "2026-12-31T09:00:00Z"
+        }
+      },
+      {
+        "name": "expired",
+        "expect": "ignored",
+        "about": "expired one second ago",
+        "ownerConfirmation": {
+          "confirmedAt": "2026-12-01T09:00:00Z",
+          "expiresAt": "2026-12-10T11:59:59Z"
+        }
+      },
+      {
+        "name": "expires-now",
+        "expect": "ignored",
+        "about": "expires at this instant",
+        "ownerConfirmation": {
+          "confirmedAt": "2026-12-01T09:00:00Z",
+          "expiresAt": "2026-12-10T12:00:00Z"
+        }
+      },
+      {
+        "name": "future-dated",
+        "expect": "ignored",
+        "about": "confirmed one second from now",
+        "ownerConfirmation": {
+          "confirmedAt": "2026-12-10T12:00:01Z",
+          "expiresAt": "2026-12-20T12:00:00Z"
+        }
+      },
+      {
+        "name": "over-30-days",
+        "expect": "ignored",
+        "about": "stands for 30 days and one second",
+        "ownerConfirmation": {
+          "confirmedAt": "2026-12-01T09:00:00Z",
+          "expiresAt": "2026-12-31T09:00:01Z"
+        }
+      },
+      {
+        "name": "no-expiry",
+        "expect": "ignored",
+        "about": "expiresAt is missing",
+        "ownerConfirmation": {
+          "confirmedAt": "2026-12-01T09:00:00Z"
+        }
+      },
+      {
+        "name": "dates-not-instants",
+        "expect": "ignored",
+        "about": "dates where instants are required",
+        "ownerConfirmation": {
+          "confirmedAt": "2026-12-01",
+          "expiresAt": "2026-12-31"
+        }
+      },
+      {
+        "name": "not-an-object",
+        "expect": "ignored",
+        "about": "a bare true",
+        "ownerConfirmation": true
       }
     ]
   },

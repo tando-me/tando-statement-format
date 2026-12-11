@@ -159,7 +159,7 @@ Each payment on the statement is one row. A row is a canonical JSON object:
 | `dir` | yes | `"out"` (paid from the account) or `"in"` (received into it). |
 | `sats` | yes | The bitcoin amount in whole satoshis. Millisatoshi amounts are truncated to whole satoshis. |
 | `ln` | one of `ln`, `tx` | Lightning: the payment hash, 64 lowercase hex characters. |
-| `tx` | one of `ln`, `tx` | On-chain: `<txid>:<vout>`, the txid as 64 lowercase hex characters in the usual (block explorer) byte order and the output index in decimal. |
+| `tx` | one of `ln`, `tx` | On-chain: `<txid>:<vout>`, the txid as 64 lowercase hex characters in the usual (block explorer) byte order and the output index in decimal with no leading zeros. |
 | `type` | no | The issuer's own label for the payment, exactly as printed, for example `"Send Money"`. Printable ASCII, 1 to 40 characters. |
 | `fiat` | no | The local-money leg of the payment, if there is one (below). |
 
@@ -242,7 +242,7 @@ with exactly these keys and no others.
 | `count` | Number of rows | integer |
 | `satsIn` | Sum of `sats` over `"in"` rows | integer |
 | `satsOut` | Sum of `sats` over `"out"` rows | integer |
-| `fiat` | Per currency, the sums of `amountMinor` over rows with that currency: `{"KES":{"in":960000,"out":2468700}}` | present only if some row has `fiat`; both `in` and `out` always present |
+| `fiat` | Per currency, the sums of `amountMinor` over rows with that currency: `{"KES":{"in":960000,"out":2468700}}` | present only if some row has `fiat`; both `in` and `out` always present, both integers |
 | `merkleRoot` | [Section 6](#6-transaction-set-root) | 64 lowercase hex |
 
 A period that runs through the day of issue covers payments completed up to
@@ -559,6 +559,7 @@ Verifiers SHOULD use these codes (the test vectors do):
 | `bad-signature` | Seal does not match | Not genuine |
 | `unknown` | Issuer has no record | Not issued by this issuer |
 | `revoked` | Issuer withdrew it | Withdrawn on <date> |
+| `invalid-row` | A printed row breaks a rule of [section 5](#5-rows) (offline tools) | Not genuine |
 | `row-count` / `root-mismatch` / `totals-mismatch` | Printed rows do not match the seal (offline tools) | Not genuine |
 
 ### 12.2 What a verify page shows and never shows
@@ -651,7 +652,9 @@ verify pages check online.
 - `tsf/1` is frozen once version 1.0.0 of this repository is tagged. The
   test vectors are its definition: any change that alters a byte of
   `test-vectors/tsf1.json` is a new format (`tsf/2`), never an edit.
-- Clarifications that change no bytes are allowed in 1.x releases.
+- Clarifications that change no bytes are allowed in 1.x releases. Adding
+  a vector that pins a rule this document already states is a
+  clarification. Changing or removing a value already in the file is not.
 - A verify page MUST refuse formats it does not know
   (`unsupported-format`) rather than guess.
 - An issuer moving to a new format keeps answering status queries for
@@ -678,6 +681,7 @@ verify pages check online.
 ### Verify page
 
 - [ ] Every negative test vector refused with its expected code
+- [ ] Every `ownerConfirmationCases` vector shown or ignored as expected
 - [ ] Checks run and shown in the [section 12](#12-verifying-a-statement) order
 - [ ] PDF hashed in the browser; bytes never uploaded
 - [ ] No redirect followed from an issuer; fetches capped at 64 KB and timed out

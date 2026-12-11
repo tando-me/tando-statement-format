@@ -197,6 +197,8 @@ def check_header(h):
         for cur, t in h["fiat"].items():
             if not re.fullmatch(r"[A-Z]{3}", cur) or not isinstance(t, dict) or set(t) != {"in", "out"}:
                 raise Refused("invalid-field", f"fiat.{cur} is not well formed")
+            if not (isinstance(t["in"], int) and isinstance(t["out"], int)):
+                raise Refused("invalid-field", f"fiat.{cur} totals must be integers")
 
 
 # --------------------------------------------------------------- keys
@@ -248,13 +250,56 @@ def check_seal(header, header_bytes, sig, statements_json):
 
 # --------------------------------------------------------------- rows
 
+# A printed row, as SPEC.md section 5.1 allows it to appear: column -> rule.
+# Required columns have no "?"; the four local-money columns come together.
+ROW_COLUMNS = {
+    "no": re.compile(r"^\d{1,9}$"),
+    "time": re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$"),
+    "direction": re.compile(r"^(Sent|Received)$"),
+    "btc": re.compile(r"^\d{1,8}\.\d{8}$"),
+    "type?": re.compile(r"^[\x20-\x7e]{1,40}$"),
+    "lightning?": HEX64,
+    "onchain?": re.compile(r"^[0-9a-f]{64}:(0|[1-9]\d{0,9})$"),
+    "rail?": re.compile(r"^[a-z0-9-]{1,40}$"),
+    "currency?": re.compile(r"^[A-Z]{3}$"),
+    "amount?": re.compile(r"^(\d{1,3}(,\d{3})*|\d+)(\.\d+)?$"),
+    "ref?": re.compile(r"^[\x20-\x7e]{1,64}$"),
+}
+FIAT_COLUMNS = {"rail", "currency", "amount", "ref"}
+
+
+def check_printed_row(p, position):
+    """Refuses a row that breaks a rule of SPEC.md section 5, whatever it hashes to."""
+    def bad(why):
+        return Refused("invalid-row", f"row {position}: {why}")
+    if not isinstance(p, dict):
+        raise bad("not an object")
+    known = {c.rstrip("?") for c in ROW_COLUMNS}
+    if set(p) - known:
+        raise bad("has a value tsf/1 does not define")
+    for column, rule in ROW_COLUMNS.items():
+        name = column.rstrip("?")
+        if name not in p:
+            if not column.endswith("?"):
+                raise bad(f"{name} is missing")
+        elif not (isinstance(p[name], str) and rule.match(p[name])):
+            raise bad(f"{name} is not well formed")
+    if int(p["no"]) != position:
+        raise bad("rows are numbered from 1 with no gaps")
+    if ("lightning" in p) == ("onchain" in p):
+        raise bad("needs a Lightning hash or an on-chain output, not both")
+    if FIAT_COLUMNS & set(p) and not FIAT_COLUMNS <= set(p):
+        raise bad("the local-money values come together or not at all")
+
+
 def leaf_from_printed(p, offset):
     sign = 1 if offset[0] == "+" else -1
     delta = datetime.timedelta(hours=int(offset[1:3]), minutes=int(offset[4:6])) * sign
-    local = datetime.datetime.strptime(p["time"], "%Y-%m-%d %H:%M:%S")
+    try:
+        local = datetime.datetime.strptime(p["time"], "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        raise Refused("invalid-row", f"row {p['no']}: not a real date and time")
     whole, _, frac = p["btc"].partition(".")
-    if len(frac) != 8:
-        raise Refused("invalid-field", f"row {p['no']}: BTC must show 8 decimals")
     leaf = {
         "i": int(p["no"]),
         "t": (local - delta).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -279,11 +324,12 @@ def leaf_from_printed(p, offset):
 
 def check_rows(header, printed_rows):
     if not isinstance(printed_rows, list):
-        raise Refused("invalid-field", "the rows are not a list")
-    try:
-        leaves = [leaf_from_printed(p, header["utcOffset"]) for p in printed_rows]
-    except (KeyError, ValueError, TypeError, AttributeError):
-        raise Refused("invalid-field", "a row is not written the way SPEC.md section 5.1 prints it")
+        raise Refused("invalid-row", "the rows are not a list")
+    for position, p in enumerate(printed_rows, 1):
+        check_printed_row(p, position)
+    leaves = [leaf_from_printed(p, header["utcOffset"]) for p in printed_rows]
+    if any(a["t"] > b["t"] for a, b in zip(leaves, leaves[1:])):
+        raise Refused("invalid-row", "rows are not in time order, oldest first")
     if len(leaves) != header["count"]:
         raise Refused("row-count", f"the page shows {len(leaves)} rows, the seal covers {header['count']}")
     level = [tagged("TSF/1 leaf", canonical(l).encode()) for l in leaves]
@@ -341,6 +387,8 @@ def run_vectors(path):
              ("retired key", verify(v["retiredKeyToken"]["token"], keys), "ok"),
              ("edited row", verify(v["token"], keys, v["editedRows"]["printed"]), "root-mismatch")]
     cases += [(n["name"], verify(n["token"], keys), n["expect"]) for n in v["negative"]]
+    cases += [("rows: " + c["name"], verify(c.get("token", v["token"]), keys, c["printed"]), c["expect"])
+              for c in v["rowCases"]]
     header, header_bytes, _ = parse_token(v["token"])
     if header_bytes.decode() != v["canonicalHeader"]:
         cases.append(("canonical header", "differs", "same"))

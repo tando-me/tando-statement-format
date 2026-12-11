@@ -78,12 +78,14 @@ var TsfCore = (function () {
       cur.forEach(function (c) {
         var t = h.fiat[c];
         if (!/^[A-Z]{3}$/.test(c) || typeof t !== "object" || Object.keys(t).sort().join() !== "in,out") throw refuse("invalid-field", "fiat." + c);
+        if (typeof t.in !== "number" || typeof t.out !== "number") throw refuse("invalid-field", "fiat." + c + " totals");
       });
     }
     return { header: h, bytes: bytes, sig: sig };
   }
 
   function checkSeal(parsed, issuer) {
+    if (!issuer || issuer.issuer !== parsed.header.issuer || !Array.isArray(issuer.keys)) return "no-key";
     var key = issuer.keys.filter(function (k) { return k && k.keyId === parsed.header.keyId && HEX64.test(k.publicKey || ""); })[0];
     if (!key) return "no-key";
     try { return C.schnorr.verify(parsed.sig, tagged("TSF/1 header", parsed.bytes), unhex(key.publicKey)) ? "ok" : "bad-signature"; }

@@ -19,9 +19,11 @@ recognises.
 
 ## Rules for changes
 
-- **The test vectors are the format.** A pull request that changes a byte
-  of `test-vectors/tsf1.json` is proposing a new format (`tsf/2`), and needs
-  an issue first explaining why it can't be done within `tsf/1`.
+- **The test vectors are the format.** A pull request that changes or
+  removes a value already in `test-vectors/tsf1.json` is proposing a new
+  format (`tsf/2`), and needs an issue first explaining why it can't be
+  done within `tsf/1`. Adding a case that pins a rule SPEC.md already
+  states is welcome: every MUST should have a vector that fails without it.
 - **Clarifications are welcome** in any 1.x release, as long as they change
   no bytes and no existing conforming implementation becomes non-conforming.
 - **Keep it checkable by non-experts.** Proposals that make the verify page
